@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Open Pre-Order - Risol Ayam Mayo</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka (cute & rounded) & Plus Jakarta Sans (clean body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind Custom Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Fredoka', 'sans-serif'],
+                        body: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#FFF9F0',
+                        peach: '#FFE8D6',
+                        warmOrange: '#F59E0B',
+                        choco: '#5C3A21',
+                        chocoLight: '#8C6244',
+                        waGreen: '#25D366',
+                        waGreenDark: '#1DA851',
+                        softPink: '#FFD6D6',
+                        roseText: '#D64550'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Background pattern matching the cute flyer */
+        body {
+            background-color: #FFF6E9;
+            background-image: 
+                linear-gradient(rgba(245, 198, 150, 0.25) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(245, 198, 150, 0.25) 1px, transparent 1px);
+            background-size: 28px 28px;
+        }
+        /* Smooth custom shadow for cards */
+        .cute-card {
+            box-shadow: 0 10px 25px -5px rgba(92, 58, 33, 0.08), 0 8px 10px -6px rgba(92, 58, 33, 0.04);
+        }
+        /* Hide number input arrows */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        /* Toast animation */
+        @keyframes slideUpFade {
+            from { opacity: 0; transform: translate(-50%, 16px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+        .toast-show {
+            animation: slideUpFade 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="font-body text-choco min-h-screen pb-36">
+
+    <!-- Main Container -->
+    <div class="max-w-md mx-auto px-4 pt-5 pb-8">
+
+        <!-- Header Card -->
+        <header class="bg-white rounded-3xl p-5 text-center border-2 border-peach cute-card relative overflow-hidden mb-5">
+            <!-- Decorative corner ribbon/dots -->
+            <div class="absolute -top-6 -right-6 w-20 h-20 bg-peach/50 rounded-full"></div>
+            <div class="absolute -bottom-6 -left-6 w-16 h-16 bg-softPink/50 rounded-full"></div>
+
+            <!-- Open PO Badge -->
+            <div class="inline-flex items-center gap-1.5 bg-softPink/60 text-roseText px-3.5 py-1.5 rounded-full text-xs font-bold tracking-wide mb-3 border border-roseText/20 relative z-10">
+                <span class="animate-pulse">●</span>
+                <span>Open Pre-Order • Free Ongkir Bukit Datuk</span>
+            </div>
+
+            <!-- Product Title -->
+            <h1 class="font-display text-3xl sm:text-4xl font-bold text-choco leading-tight tracking-tight relative z-10">
+                RISOL AYAM <span class="text-amber-500">MAYO</span>
+            </h1>
+            
+            <!-- Cute Tagline -->
+            <p class="font-display text-sm sm:text-base font-medium text-roseText mt-1.5 flex items-center justify-center gap-1 relative z-10">
+                ✨ Crispy di Luar, Creamy di Dalam! ✨
+            </p>
+            <p class="text-xs text-chocoLight mt-1 relative z-10">
+                Kulit Renyah • Isian Ayam Suwir Gurih &amp; Mayones Melimpah
+            </p>
+
+            <!-- Cute Visual Feature Pills -->
+            <div class="flex flex-wrap justify-center gap-2 mt-4 relative z-10">
+                <span class="bg-cream text-choco text-xs font-semibold px-3 py-1.5 rounded-full border border-peach flex items-center gap-1">
+                    📦 Isi 5 Pcs / Box
+                </span>
+                <span class="bg-cream text-choco text-xs font-semibold px-3 py-1.5 rounded-full border border-peach flex items-center gap-1">
+                    🌶️ Free Cabai Rawit
+                </span>
+                <span class="bg-cream text-choco text-xs font-semibold px-3 py-1.5 rounded-full border border-peach flex items-center gap-1">
+                    🏠 Fresh Homemade
+                </span>
+            </div>
+        </header>
+
+        <!-- Order Form -->
+        <form id="poForm" class="space-y-4" novalidate>
+
+            <!-- Section 1: Quantity Selector -->
+            <section class="bg-white rounded-3xl p-5 border-2 border-peach cute-card">
+                <div class="flex items-center justify-between gap-3">
+                    <div>
+                        <h2 class="font-display text-lg font-bold text-choco">Jumlah Pesanan</h2>
+                        <p class="text-xs text-chocoLight mt-0.5">
+                            <span class="font-bold text-amber-600 text-sm">Rp 20.000</span> / Box (isi 5 pcs)
+                        </p>
+                    </div>
+
+                    <!-- +/- Counter Controls -->
+                    <div class="flex items-center bg-cream rounded-2xl p-1.5 border border-peach">
+                        <button type="button" id="btnMinus" aria-label="Kurangi jumlah"
+                            class="w-10 h-10 rounded-xl bg-white text-choco font-bold text-xl flex items-center justify-center shadow-sm border border-peach/60 active:scale-95 transition-transform hover:bg-peach/30">
+                            −
+                        </button>
+                        <input type="number" id="qtyInput" value="1" min="1" max="50" readonly
+                            class="w-12 text-center font-display text-xl font-bold text-choco bg-transparent focus:outline-none">
+                        <button type="button" id="btnPlus" aria-label="Tambah jumlah"
+                            class="w-10 h-10 rounded-xl bg-amber-400 text-choco font-bold text-xl flex items-center justify-center shadow-sm border border-amber-500/30 active:scale-95 transition-transform hover:bg-amber-500">
+                            +
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quick Add Buttons -->
+                <div class="flex items-center gap-2 mt-4 pt-3 border-t border-peach/60">
+                    <span class="text-xs text-chocoLight font-medium">Pilih cepat:</span>
+                    <button type="button" onclick="setQty(1)" class="px-3 py-1.5 rounded-full text-xs font-bold bg-cream hover:bg-peach border border-peach transition-colors">1 Box</button>
+                    <button type="button" onclick="setQty(2)" class="px-3 py-1.5 rounded-full text-xs font-bold bg-cream hover:bg-peach border border-peach transition-colors">2 Box</button>
+                    <button type="button" onclick="setQty(3)" class="px-3 py-1.5 rounded-full text-xs font-bold bg-cream hover:bg-peach border border-peach transition-colors">3 Box</button>
+                    <button type="button" onclick="setQty(5)" class="px-3 py-1.5 rounded-full text-xs font-bold bg-cream hover:bg-peach border border-peach transition-colors">5 Box</button>
+                </div>
+            </section>
+
+            <!-- Section 2: Spice Level / Cabai Rawit -->
+            <section class="bg-white rounded-3xl p-5 border-2 border-peach cute-card">
+                <h2 class="font-display text-lg font-bold text-choco mb-1">Pilihan Cabai Rawit 🌶️</h2>
+                <p class="text-xs text-chocoLight mb-3">Sudah termasuk gratis di setiap box</p>
+                
+                <div class="grid grid-cols-3 gap-2.5">
+                    <label class="cursor-pointer">
+                        <input type="radio" name="cabai" value="Cabai Rawit Biasa" class="peer sr-only" checked>
+                        <div class="p-3 rounded-2xl border-2 border-peach bg-cream/50 text-center peer-checked:border-amber-400 peer-checked:bg-amber-50 transition-all h-full flex flex-col items-center justify-center">
+                            <span class="text-xl mb-1">🌶️</span>
+                            <span class="text-xs font-bold text-choco leading-tight">Biasa</span>
+                        </div>
+                    </label>
+                    <label class="cursor-pointer">
+                        <input type="radio" name="cabai" value="Extra Pedas (Cabai Lebih)" class="peer sr-only">
+                        <div class="p-3 rounded-2xl border-2 border-peach bg-cream/50 text-center peer-checked:border-roseText peer-checked:bg-softPink/30 transition-all h-full flex flex-col items-center justify-center">
+                            <span class="text-xl mb-1">🔥</span>
+                            <span class="text-xs font-bold text-choco leading-tight">Extra Pedas</span>
+                        </div>
+                    </label>
+                    <label class="cursor-pointer">
+                        <input type="radio" name="cabai" value="Tanpa Cabai" class="peer sr-only">
+                        <div class="p-3 rounded-2xl border-2 border-peach bg-cream/50 text-center peer-checked:border-amber-400 peer-checked:bg-amber-50 transition-all h-full flex flex-col items-center justify-center">
+                            <span class="text-xl mb-1">😊</span>
+                            <span class="text-xs font-bold text-choco leading-tight">Tanpa Cabai</span>
+                        </div>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Section 3: Customer Details -->
+            <section class="bg-white rounded-3xl p-5 border-2 border-peach cute-card space-y-4">
+                <h2 class="font-display text-lg font-bold text-choco">Data Pemesan 📝</h2>
+
+                <!-- Nama -->
+                <div>
+                    <label for="namaPemesan" class="block text-xs font-bold text-choco mb-1.5">
+                        Nama Pemesan <span class="text-roseText">*</span>
+                    </label>
+                    <input type="text" id="namaPemesan" placeholder="Contoh: Rina / Bu Budi" required
+                        class="w-full px-4 py-3 rounded-2xl bg-cream border-2 border-peach text-sm font-medium text-choco placeholder-chocoLight/50 focus:outline-none focus:border-amber-400 transition-colors">
+                    <p id="errNama" class="text-xs text-roseText font-semibold mt-1 hidden">Mohon isi nama pemesan dulu ya kak 😊</p>
+                </div>
+
+                <!-- No HP (Opsional) -->
+                <div>
+                    <label for="noHp" class="block text-xs font-bold text-choco mb-1.5">
+                        No. HP / WhatsApp <span class="text-chocoLight font-normal">(opsional)</span>
+                    </label>
+                    <input type="tel" id="noHp" placeholder="Contoh: 0812xxxx"
+                        class="w-full px-4 py-3 rounded-2xl bg-cream border-2 border-peach text-sm font-medium text-choco placeholder-chocoLight/50 focus:outline-none focus:border-amber-400 transition-colors">
+                </div>
+
+                <!-- Metode Pengiriman -->
+                <div>
+                    <label class="block text-xs font-bold text-choco mb-2">
+                        Metode Pengiriman <span class="text-roseText">*</span>
+                    </label>
+                    <div class="space-y-2.5">
+                        <label class="flex items-start gap-3 p-3.5 rounded-2xl border-2 border-peach bg-cream/50 cursor-pointer has-[:checked]:border-amber-400 has-[:checked]:bg-amber-50 transition-all">
+                            <input type="radio" name="pengiriman" value="Antar - Area Bukit Datuk (Free Ongkir)" checked class="mt-0.5 accent-amber-500 w-4 h-4">
+                            <div>
+                                <p class="text-xs font-bold text-choco">🛵 Antar - Area Bukit Datuk</p>
+                                <p class="text-[11px] font-semibold text-emerald-600 mt-0.5">Free Ongkir!</p>
+                            </div>
+                        </label>
+                        
+                        <label class="flex items-start gap-3 p-3.5 rounded-2xl border-2 border-peach bg-cream/50 cursor-pointer has-[:checked]:border-amber-400 has-[:checked]:bg-amber-50 transition-all">
+                            <input type="radio" name="pengiriman" value="Antar - Luar Bukit Datuk (Ongkir disesuaikan via WA)" class="mt-0.5 accent-amber-500 w-4 h-4">
+                            <div>
+                                <p class="text-xs font-bold text-choco">🚗 Antar - Luar Bukit Datuk</p>
+                                <p class="text-[11px] text-chocoLight mt-0.5">Ongkir disesuaikan lewat WA</p>
+                            </div>
+                        </label>
+
+                        <label class="flex items-start gap-3 p-3.5 rounded-2xl border-2 border-peach bg-cream/50 cursor-pointer has-[:checked]:border-amber-400 has-[:checked]:bg-amber-50 transition-all">
+                            <input type="radio" name="pengiriman" value="Ambil Sendiri" class="mt-0.5 accent-amber-500 w-4 h-4">
+                            <div>
+                                <p class="text-xs font-bold text-choco">🛍️ Ambil Sendiri</p>
+                                <p class="text-[11px] text-chocoLight mt-0.5">Lokasi shareloc via WA</p>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Alamat / Patokan Rumah (Dynamic visibility) -->
+                <div id="alamatContainer" class="transition-all">
+                    <label for="alamat" class="block text-xs font-bold text-choco mb-1.5">
+                        Alamat / Patokan Rumah <span class="text-roseText">*</span>
+                    </label>
+                    <textarea id="alamat" rows="2" placeholder="Contoh: Jl. Bukit Datuk Lama Blok C No. 12 (pagar hitam)"
+                        class="w-full px-4 py-3 rounded-2xl bg-cream border-2 border-peach text-sm font-medium text-choco placeholder-chocoLight/50 focus:outline-none focus:border-amber-400 transition-colors resize-none"></textarea>
+                    <p id="errAlamat" class="text-xs text-roseText font-semibold mt-1 hidden">Mohon isi alamat atau patokan rumah untuk pengantaran ya kak 😊</p>
+                </div>
+
+                <!-- Catatan Tambahan -->
+                <div>
+                    <label for="catatan" class="block text-xs font-bold text-choco mb-1.5">
+                        Catatan Tambahan <span class="text-chocoLight font-normal">(opsional)</span>
+                    </label>
+                    <input type="text" id="catatan" placeholder="Contoh: Minta diantar sore jam 4 ya kak"
+                        class="w-full px-4 py-3 rounded-2xl bg-cream border-2 border-peach text-sm font-medium text-choco placeholder-chocoLight/50 focus:outline-none focus:border-amber-400 transition-colors">
+                </div>
+            </section>
+
+            <!-- Secondary Action: Copy Format Button -->
+            <button type="button" id="btnCopy"
+                class="w-full py-3.5 px-4 rounded-2xl bg-white border-2 border-peach text-choco font-bold text-sm flex items-center justify-center gap-2 hover:bg-peach/40 active:scale-[0.98] transition-all cute-card">
+                <svg class="w-4 h-4 text-chocoLight" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                </svg>
+                <span>Salin Format Pesanan Manual</span>
+            </button>
+        </form>
+
+        <!-- Footer Note -->
+        <footer class="text-center mt-6 text-xs text-chocoLight">
+            <p class="font-medium">Slot terbatas ya kak! Dikirim fresh &amp; hangat 🤍</p>
+        </footer>
+    </div>
+
+    <!-- Sticky Bottom Summary & WhatsApp CTA -->
+    <div class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t-2 border-peach shadow-[0_-8px_20px_-6px_rgba(92,58,33,0.1)] z-40">
+        <div class="max-w-md mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+            <div>
+                <p class="text-[11px] font-semibold text-chocoLight" id="summaryLabel">Total (1 Box)</p>
+                <p class="font-display text-xl font-bold text-choco leading-tight" id="summaryPrice">Rp 20.000</p>
+            </div>
+            
+            <button type="button" id="btnSubmitWA"
+                class="flex-1 max-w-[230px] bg-waGreen hover:bg-waGreenDark text-white font-display font-semibold text-sm sm:text-base py-3.5 px-4 rounded-2xl shadow-lg shadow-waGreen/30 flex items-center justify-center gap-2 active:scale-95 transition-all">
+                <!-- WhatsApp SVG Icon -->
+                <svg class="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
+                    <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
+                </svg>
+                <span>Pesan via WhatsApp</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Custom Toast Message Box (replaces alert) -->
+    <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 bg-choco text-white text-xs font-bold px-5 py-3 rounded-full shadow-xl hidden z-50 whitespace-nowrap">
+        Format pesanan berhasil disalin!
+    </div>
+
+    <script>
+        // Configuration
+        const PRICE_PER_BOX = 20000;
+        const WA_NUMBER = '6285159007093';
+
+        // DOM Elements
+        const qtyInput = document.getElementById('qtyInput');
+        const btnMinus = document.getElementById('btnMinus');
+        const btnPlus = document.getElementById('btnPlus');
+        const summaryLabel = document.getElementById('summaryLabel');
+        const summaryPrice = document.getElementById('summaryPrice');
+        const namaInput = document.getElementById('namaPemesan');
+        const noHpInput = document.getElementById('noHp');
+        const alamatContainer = document.getElementById('alamatContainer');
+        const alamatInput = document.getElementById('alamat');
+        const catatanInput = document.getElementById('catatan');
+        const errNama = document.getElementById('errNama');
+        const errAlamat = document.getElementById('errAlamat');
+        const btnSubmitWA = document.getElementById('btnSubmitWA');
+        const btnCopy = document.getElementById('btnCopy');
+        const toast = document.getElementById('toast');
+
+        // Format currency to Rupiah
+        function formatRupiah(amount) {
+            return 'Rp ' + amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        }
+
+        // Update UI summary based on quantity
+        function updateSummary() {
+            const qty = parseInt(qtyInput.value) || 1;
+            const total = qty * PRICE_PER_BOX;
+            summaryLabel.textContent = `Total (${qty} Box)`;
+            summaryPrice.textContent = formatRupiah(total);
+        }
+
+        // Set quantity helper
+        function setQty(val) {
+            const cleanVal = Math.max(1, Math.min(50, val));
+            qtyInput.value = cleanVal;
+            updateSummary();
+        }
+
+        btnMinus.addEventListener('click', () => {
+            setQty((parseInt(qtyInput.value) || 1) - 1);
+        });
+
+        btnPlus.addEventListener('click', () => {
+            setQty((parseInt(qtyInput.value) || 1) + 1);
+        });
+
+        // Show/hide Alamat field based on delivery method
+        const pengirimanRadios = document.querySelectorAll('input[name="pengiriman"]');
+        function toggleAlamatVisibility() {
+            const selected = document.querySelector('input[name="pengiriman"]:checked').value;
+            if (selected === 'Ambil Sendiri') {
+                alamatContainer.classList.add('hidden');
+                errAlamat.classList.add('hidden');
+            } else {
+                alamatContainer.classList.remove('hidden');
+            }
+        }
+        pengirimanRadios.forEach(radio => {
+            radio.addEventListener('change', toggleAlamatVisibility);
+        });
+
+        // Remove error highlights on input
+        namaInput.addEventListener('input', () => {
+            if (namaInput.value.trim()) {
+                errNama.classList.add('hidden');
+                namaInput.classList.remove('border-roseText');
+            }
+        });
+        alamatInput.addEventListener('input', () => {
+            if (alamatInput.value.trim()) {
+                errAlamat.classList.add('hidden');
+                alamatInput.classList.remove('border-roseText');
+            }
+        });
+
+        // Show custom toast notification
+        let toastTimer;
+        function showToast(message) {
+            toast.textContent = message;
+            toast.classList.remove('hidden', 'toast-show');
+            void toast.offsetWidth; // trigger reflow
+            toast.classList.add('toast-show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2600);
+        }
+
+        // Validate form fields
+        function validateForm() {
+            let isValid = true;
+            const nama = namaInput.value.trim();
+            const pengiriman = document.querySelector('input[name="pengiriman"]:checked').value;
+            const alamat = alamatInput.value.trim();
+
+            if (!nama) {
+                errNama.classList.remove('hidden');
+                namaInput.classList.add('border-roseText');
+                namaInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                isValid = false;
+            }
+
+            if (pengiriman !== 'Ambil Sendiri' && !alamat) {
+                errAlamat.classList.remove('hidden');
+                alamatInput.classList.add('border-roseText');
+                if (isValid) {
+                    alamatInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+                isValid = false;
+            }
+
+            return isValid;
+        }
+
+        // Build formatted Indonesian order message
+        function buildOrderMessage() {
+            const qty = parseInt(qtyInput.value) || 1;
+            const total = qty * PRICE_PER_BOX;
+            const cabai = document.querySelector('input[name="cabai"]:checked').value;
+            const nama = namaInput.value.trim();
+            const noHp = noHpInput.value.trim();
+            const pengiriman = document.querySelector('input[name="pengiriman"]:checked').value;
+            const alamat = alamatInput.value.trim();
+            const catatan = catatanInput.value.trim();
+
+            let msg = `Halo kak, saya mau *Pre-Order Risol Ayam Mayo* 😊\n\n`;
+            msg += `*Detail Pesanan:*\n`;
+            msg += `• Jumlah: ${qty} Box (${qty * 5} pcs)\n`;
+            msg += `• Pilihan Cabai: ${cabai}\n`;
+            msg += `• Total Harga: *${formatRupiah(total)}*\n`;
+            if (pengiriman.includes('Luar Bukit Datuk')) {
+                msg += `  _(belum termasuk ongkir)_\n`;
+            }
+            msg += `\n*Data Pemesan:*\n`;
+            msg += `• Nama: ${nama}\n`;
+            if (noHp) {
+                msg += `• No. HP/WA: ${noHp}\n`;
+            }
+            msg += `• Pengiriman: ${pengiriman}\n`;
+            if (pengiriman !== 'Ambil Sendiri') {
+                msg += `• Alamat/Patokan: ${alamat}\n`;
+            }
+            if (catatan) {
+                msg += `• Catatan: ${catatan}\n`;
+            }
+            msg += `\nMohon info konfirmasi & jadwal pengirimannya ya kak. Terima kasih! 🙏`;
+            return msg;
+        }
+
+        // Open WhatsApp with pre-filled text
+        btnSubmitWA.addEventListener('click', () => {
+            if (!validateForm()) return;
+            const message = buildOrderMessage();
+            const waUrl = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(message)}`;
+            window.open(waUrl, '_blank');
+        });
+
+        // Copy format manually using execCommand (iframe-safe)
+        btnCopy.addEventListener('click', () => {
+            if (!validateForm()) return;
+            const message = buildOrderMessage();
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = message;
+            tempTextarea.style.position = 'fixed';
+            tempTextarea.style.opacity = '0';
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('✅ Format pesanan berhasil disalin!');
+            } catch (err) {
+                showToast('⚠️ Gagal menyalin teks');
+            }
+            document.body.removeChild(tempTextarea);
+        });
+
+        // Initialize state
+        updateSummary();
+        toggleAlamatVisibility();
+    </script>
+</body>
+</html>
