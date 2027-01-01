@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Risol Mayo Lumer - Ready Stock</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka (cute & rounded) & Plus Jakarta Sans (clean body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind Custom Theme -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Fredoka', 'sans-serif'],
+                        body: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        mintBg: '#EEF8F0',
+                        creamGreen: '#F6FBF7',
+                        sageLight: '#DCEEE0',
+                        sage: '#8DBFA0',
+                        sageDark: '#4F7D63',
+                        forest: '#2E4C3C',
+                        forestSoft: '#537361',
+                        butter: '#FDE68A',
+                        butterDark: '#D97706',
+                        coral: '#F87171',
+                        coralSoft: '#FEE2E2',
+                        waGreen: '#25D366',
+                        waGreenDark: '#1DA851',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Soft pastel green checkered grid matching the cute green flyer */
+        body {
+            background-color: #EEF8F0;
+            background-image:
+                linear-gradient(rgba(141, 191, 160, 0.22) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(141, 191, 160, 0.22) 1px, transparent 1px);
+            background-size: 26px 26px;
+        }
+        .cute-card {
+            box-shadow: 0 10px 25px -5px rgba(46, 76, 60, 0.08), 0 6px 10px -6px rgba(46, 76, 60, 0.04);
+        }
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        @keyframes slideUpFade {
+            from { opacity: 0; transform: translate(-50%, 16px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+        .toast-show {
+            animation: slideUpFade 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="font-body text-forest min-h-screen pb-36">
+
+    <!-- Main App Container -->
+    <div class="max-w-md mx-auto px-4 pt-5 pb-8">
+
+        <!-- Header Card -->
+        <header class="bg-white rounded-3xl p-5 text-center border-2 border-sageLight cute-card relative overflow-hidden mb-5">
+            <!-- Soft decorative circles -->
+            <div class="absolute -top-7 -right-7 w-24 h-24 bg-sageLight/60 rounded-full"></div>
+            <div class="absolute -bottom-7 -left-7 w-20 h-20 bg-mintBg rounded-full"></div>
+
+            <!-- Ready Stock Badge -->
+            <div class="inline-flex items-center gap-1.5 bg-mintBg text-sageDark px-3.5 py-1.5 rounded-full text-xs font-bold tracking-wide mb-3 border border-sage/40 relative z-10">
+                <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span>READY STOCK • Siapa Cepat Dia Dapat!</span>
+            </div>
+
+            <!-- Title -->
+            <h1 class="font-display text-3xl sm:text-4xl font-bold text-forest leading-tight tracking-tight relative z-10">
+                RISOL MAYO <span class="text-sageDark">LUMER</span>
+            </h1>
+
+            <!-- Tagline -->
+            <p class="font-display text-sm sm:text-base font-medium text-forestSoft mt-1.5 relative z-10">
+                ✨ Crispy di Luar, Creamy Lumer di Dalam! ✨
+            </p>
+
+            <!-- Feature Pills -->
+            <div class="flex flex-wrap justify-center gap-2 mt-4 relative z-10">
+                <span class="bg-creamGreen text-forest text-xs font-semibold px-3 py-1.5 rounded-full border border-sageLight">
+                    📦 1 Box = 5 Pcs
+                </span>
+                <span class="bg-creamGreen text-forest text-xs font-semibold px-3 py-1.5 rounded-full border border-sageLight">
+                    🛵 Free Ongkir Bukit Datuk
+                </span>
+                <span class="bg-creamGreen text-forest text-xs font-semibold px-3 py-1.5 rounded-full border border-sageLight">
+                    📅 Pengiriman: Sabtu, 2 Januari 2027
+                </span>
+            </div>
+        </header>
+
+        <!-- All Sold Out Banner (Shown automatically when all 3 variants reach 0 stock) -->
+        <div id="soldOutBanner" class="hidden bg-white rounded-3xl p-6 text-center border-2 border-coral/40 cute-card mb-5">
+            <div class="text-5xl mb-2">🥺</div>
+            <span class="inline-block bg-coralSoft text-red-700 text-xs font-bold px-3.5 py-1 rounded-full mb-2">
+                SOLD OUT
+            </span>
+            <h2 class="font-display text-2xl font-bold text-forest leading-snug">
+                STOK HABIS
+            </h2>
+            <p class="text-sm text-forestSoft mt-2 leading-relaxed">
+                Sampai jumpa di batch berikutnya! Terima kasih banyak antusiasmenya untuk <strong>Risol Mayo Lumer</strong> 💚
+            </p>
+        </div>
+
+        <!-- Order Form -->
+        <form id="orderForm" class="space-y-4" novalidate>
+            <p class="text-sm text-forestSoft mt-2 leading-relaxed">
+                Terima kasih banyak antusiasmenya! Semua varian <strong>Risol Mayo Lumer</strong> sudah ludes terjual. Nantikan batch berikutnya ya kak 💚
+            </p>
+        </div>
+
+        <!-- Order Form -->
+        <form id="orderForm" class="hidden space-y-4" novalidate>
+
+            <!-- Section 1: Variants Selector -->
+            <section class="bg-white rounded-3xl p-5 border-2 border-sageLight cute-card">
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <h2 class="font-display text-lg font-bold text-forest">Pilih Varian Risol</h2>
+                        <p class="text-xs text-forestSoft">Semua harga per box (isi 5 pcs)</p>
+                    </div>
+                    <span class="text-[11px] font-bold text-sageDark bg-mintBg px-2.5 py-1 rounded-full border border-sage/30">
+                        Live Stok
+                    </span>
+                </div>
+
+                <!-- Dynamic Variant Cards Container -->
+                <div id="variantsContainer" class="space-y-3"></div>
+
+                <p id="errQty" class="text-xs text-red-600 font-semibold mt-3 hidden bg-coralSoft/60 px-3 py-2 rounded-xl border border-coral/30">
+                    Pilih minimal 1 box varian risol dulu ya kak 😊
+                </p>
+            </section>
+
+            <!-- Section 2: Buyer Biodata -->
+            <section class="bg-white rounded-3xl p-5 border-2 border-sageLight cute-card space-y-4">
+                <h2 class="font-display text-lg font-bold text-forest">Biodata Pemesan 📝</h2>
+
+                <div>
+                    <label for="namaPemesan" class="block text-xs font-bold text-forest mb-1.5">
+                        Nama Lengkap <span class="text-red-500">*</span>
+                    </label>
+                    <input type="text" id="namaPemesan" placeholder="Contoh: Rina Sari" required
+                        class="w-full px-4 py-3 rounded-2xl bg-creamGreen border-2 border-sageLight text-sm font-medium text-forest placeholder-forestSoft/50 focus:outline-none focus:border-sageDark transition-colors">
+                    <p id="errNama" class="text-xs text-red-600 font-semibold mt-1 hidden">Mohon isi nama lengkap dulu ya kak</p>
+                </div>
+
+                <div>
+                    <label for="noWa" class="block text-xs font-bold text-forest mb-1.5">
+                        No. WhatsApp <span class="text-red-500">*</span>
+                    </label>
+                    <input type="tel" id="noWa" placeholder="Contoh: 081234567890" required
+                        class="w-full px-4 py-3 rounded-2xl bg-creamGreen border-2 border-sageLight text-sm font-medium text-forest placeholder-forestSoft/50 focus:outline-none focus:border-sageDark transition-colors">
+                    <p id="errWa" class="text-xs text-red-600 font-semibold mt-1 hidden">Mohon isi nomor WhatsApp yang aktif ya kak</p>
+                </div>
+            </section>
+
+            <!-- Section 3: Delivery Options -->
+            <section class="bg-white rounded-3xl p-5 border-2 border-sageLight cute-card space-y-3">
+                <h2 class="font-display text-lg font-bold text-forest">Opsi Pengantaran 🛵</h2>
+
+                <div class="space-y-2.5">
+                    <label class="flex items-start gap-3 p-3.5 rounded-2xl border-2 border-sageLight bg-creamGreen cursor-pointer has-[:checked]:border-sageDark has-[:checked]:bg-mintBg transition-all">
+                        <input type="radio" name="pengiriman" value="Antar (Free Ongkir Area Bukit Datuk)" checked class="mt-0.5 accent-emerald-600 w-4 h-4">
+                        <div>
+                            <p class="text-xs font-bold text-forest">Antar — Area Bukit Datuk</p>
+                            <p class="text-[11px] font-semibold text-emerald-700 mt-0.5">Free Ongkir!</p>
+                        </div>
+                    </label>
+
+                    <label class="flex items-start gap-3 p-3.5 rounded-2xl border-2 border-sageLight bg-creamGreen cursor-pointer has-[:checked]:border-sageDark has-[:checked]:bg-mintBg transition-all">
+                        <input type="radio" name="pengiriman" value="Ambil Sendiri" class="mt-0.5 accent-emerald-600 w-4 h-4">
+                        <div>
+                            <p class="text-xs font-bold text-forest">Ambil Sendiri</p>
+                            <p class="text-[11px] text-forestSoft mt-0.5">Shareloc lokasi dikirim via WhatsApp</p>
+                        </div>
+                    </label>
+                </div>
+
+                <!-- Address Field (Only shown when Antar is selected) -->
+                <div id="alamatContainer" class="pt-1">
+                    <label for="alamat" class="block text-xs font-bold text-forest mb-1.5">
+                        Alamat Pengiriman <span class="text-red-500">*</span>
+                    </label>
+                    <textarea id="alamat" rows="2" placeholder="Contoh: Jl. Bukit Datuk Lama Blok C No. 12 (pagar putih)"
+                        class="w-full px-4 py-3 rounded-2xl bg-creamGreen border-2 border-sageLight text-sm font-medium text-forest placeholder-forestSoft/50 focus:outline-none focus:border-sageDark transition-colors resize-none"></textarea>
+                    <p id="errAlamat" class="text-xs text-red-600 font-semibold mt-1 hidden">Mohon isi alamat pengiriman untuk pengantaran ya kak</p>
+                </div>
+            </section>
+        </form>
+
+        <!-- Discreet Footer & Admin Panel Toggle -->
+        <footer class="text-center mt-8 space-y-2">
+            <p class="text-xs text-forestSoft font-medium">Siapa cepat dia dapat • Stok langsung berkurang otomatis 💚</p>
+            <button type="button" id="btnOpenAdmin"
+                class="text-[11px] text-forestSoft/70 hover:text-forest underline decoration-dotted transition-colors py-1 px-3">
+                Panel Admin
+            </button>
+        </footer>
+    </div>
+
+    <!-- Sticky Bottom Summary & WhatsApp CTA -->
+    <div id="stickyBar" class="hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t-2 border-sageLight shadow-[0_-8px_20px_-6px_rgba(46,76,60,0.12)] z-40">
+        <div class="max-w-md mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+            <div>
+                <p class="text-[11px] font-semibold text-forestSoft" id="summaryLabel">0 Box dipilih</p>
+                <p class="font-display text-xl font-bold text-forest leading-tight" id="summaryTotal">Rp 0</p>
+            </div>
+
+            <button type="button" id="btnSubmitOrder"
+                class="flex-1 max-w-[225px] bg-waGreen hover:bg-waGreenDark disabled:opacity-60 disabled:cursor-not-allowed text-white font-display font-semibold text-sm sm:text-base py-3.5 px-4 rounded-2xl shadow-lg shadow-waGreen/25 flex items-center justify-center gap-2 active:scale-95 transition-all">
+                <svg class="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
+                    <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
+                </svg>
+                <span id="btnSubmitText">Pesan Sekarang</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Custom Modal: PIN Login for Panel Admin -->
+    <div id="pinModal" class="hidden fixed inset-0 bg-forest/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 w-full max-w-xs border-2 border-sageLight cute-card text-center">
+            <h3 class="font-display text-lg font-bold text-forest mb-1">Akses Panel Admin</h3>
+            <p class="text-xs text-forestSoft mb-4">Masukkan kata sandi admin untuk mengelola stok &amp; pesanan</p>
+            <input type="password" id="pinInput" placeholder="Masukkan kata sandi" autocomplete="off"
+                class="w-full px-4 py-3 rounded-2xl bg-creamGreen border-2 border-sageLight text-center font-display text-base focus:outline-none focus:border-sageDark">
+            <p id="errPin" class="text-xs text-red-600 font-semibold mt-2 hidden">Kata sandi salah, silakan coba lagi.</p>
+            <div class="flex gap-2 mt-4">
+                <button type="button" id="btnCancelPin" class="flex-1 py-2.5 rounded-xl bg-mintBg text-forest text-xs font-bold hover:bg-sageLight transition-colors">
+                    Batal
+                </button>
+                <button type="button" id="btnConfirmPin" class="flex-1 py-2.5 rounded-xl bg-sageDark text-white text-xs font-bold hover:bg-forest transition-colors">
+                    Masuk
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Modal: Admin Dashboard -->
+    <div id="adminModal" class="hidden fixed inset-0 bg-forest/50 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-white rounded-3xl w-full max-w-md max-h-[90vh] flex flex-col border-2 border-sageLight cute-card overflow-hidden">
+            <!-- Header -->
+            <div class="px-5 py-4 bg-mintBg border-b border-sageLight flex items-center justify-between">
+                <div>
+                    <h3 class="font-display text-lg font-bold text-forest">Panel Admin</h3>
+                    <p class="text-[11px] text-forestSoft">Kelola stok &amp; lihat pesanan masuk</p>
+                </div>
+                <button type="button" id="btnCloseAdmin" class="w-8 h-8 rounded-full bg-white text-forest font-bold text-sm border border-sageLight hover:bg-coralSoft hover:text-red-600 transition-colors">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Scrollable Body -->
+            <div class="p-5 overflow-y-auto space-y-5 flex-1">
+                <!-- Stock Adjustment Section -->
+                <div>
+                    <div class="flex items-center justify-between mb-2.5">
+                        <h4 class="font-display text-sm font-bold text-forest">Atur Sisa Stok (Box)</h4>
+                        <button type="button" id="btnResetStock" class="text-[11px] font-bold text-butterDark bg-butter/40 px-2.5 py-1 rounded-full hover:bg-butter transition-colors">
+                            Reset Stok Awal
+                        </button>
+                    </div>
+                    <div class="space-y-2.5" id="adminStockInputs">
+                        <!-- Dynamically filled -->
+                    </div>
+                    <button type="button" id="btnSaveStock" class="w-full mt-3 py-2.5 rounded-xl bg-sageDark hover:bg-forest text-white text-xs font-bold transition-colors">
+                        Simpan Perubahan Stok
+                    </button>
+                </div>
+
+                <!-- Order Recap Section -->
+                <div class="pt-4 border-t border-sageLight">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <h4 class="font-display text-sm font-bold text-forest">Pesanan Masuk (<span id="adminOrderCount">0</span>)</h4>
+                        <span class="text-[11px] font-bold text-sageDark" id="adminRevenue">Total: Rp 0</span>
+                    </div>
+                    <div class="flex gap-2 mb-3">
+                        <button type="button" id="btnCopyRecap" class="flex-1 py-2 rounded-xl bg-mintBg text-forest text-[11px] font-bold hover:bg-sageLight border border-sage/30 transition-colors">
+                            Salin Rekap Pesanan
+                        </button>
+                        <button type="button" id="btnResetOrders" class="px-3 py-2 rounded-xl bg-coralSoft text-red-700 text-[11px] font-bold hover:bg-red-200 transition-colors">
+                            Reset Pesanan
+                        </button>
+                    </div>
+                    <div id="adminOrdersList" class="space-y-2.5 max-h-60 overflow-y-auto pr-1">
+                        <p class="text-xs text-forestSoft text-center py-4">Belum ada pesanan masuk.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Toast Notification -->
+    <div id="toast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 bg-forest text-white text-xs font-bold px-5 py-3 rounded-full shadow-xl z-50 whitespace-nowrap">
+        Pesan
+    </div>
+
+    <!-- Standalone App Script (100% works on GitHub Pages via localStorage) -->
+    <script>
+        /*
+         * =========================================================================
+         * OPTIONAL: Jika nanti ingin sinkronisasi stok lintas-HP (real-time global),
+         * isi objek firebaseConfig di bawah ini dengan milik Anda sendiri dari
+         * console.firebase.google.com, lalu sambungkan ke Firebase SDK.
+         * Secara default, aplikasi berjalan 100% standalone memakai localStorage
+         * sehingga langsung aktif di GitHub Pages tanpa error koneksi database.
+         * =========================================================================
+         */
+        // const FIREBASE_CONFIG = {
+        //     apiKey: "YOUR_API_KEY",
+        //     authDomain: "YOUR_PROJECT.firebaseapp.com",
+        //     projectId: "YOUR_PROJECT_ID",
+        // };
+
+        // App & Variant Configuration
+        const WA_NUMBER = '6285159007093';
+        const ADMIN_PIN = 'risolgendhis';
+        const PCS_PER_BOX = 5;
+        const STORAGE_KEY_STOCK = 'risol_mayo_lumer_stock_v1';
+        const STORAGE_KEY_ORDERS = 'risol_mayo_lumer_orders_v1';
+
+        const VARIANTS = [
+            { id: 'ayam', name: 'Risol Ayam', price: 25000, initialBoxes: 5, emoji: '🍗', desc: 'Ayam suwir gurih + wortel + telur + mayo' },
+            { id: 'keju', name: 'Risol Keju', price: 30000, initialBoxes: 4, emoji: '🧀', desc: 'Isian keju melimpah + mayo creamy' },
+            { id: 'beef', name: 'Risol Beef', price: 35000, initialBoxes: 4, emoji: '🥩', desc: 'Smoked beef gurih + telur + mayo lumer' },
+        ];
+
+        const INITIAL_STOCK = { ayam: 5, keju: 4, beef: 4 };
+
+        // Storage helpers (localStorage with safe fallback)
+        function loadStock() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_STOCK);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    return {
+                        ayam: Math.max(0, Number(parsed.ayam ?? INITIAL_STOCK.ayam)),
+                        keju: Math.max(0, Number(parsed.keju ?? INITIAL_STOCK.keju)),
+                        beef: Math.max(0, Number(parsed.beef ?? INITIAL_STOCK.beef)),
+                    };
+                }
+            } catch (e) {
+                console.warn('Gagal membaca stok lokal:', e);
+            }
+            return { ...INITIAL_STOCK };
+        }
+
+        function saveStock(stockObj) {
+            try {
+                localStorage.setItem(STORAGE_KEY_STOCK, JSON.stringify(stockObj));
+            } catch (e) {
+                console.warn('Gagal menyimpan stok lokal:', e);
+            }
+        }
+
+        function loadOrders() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_ORDERS);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                console.warn('Gagal membaca pesanan lokal:', e);
+                return [];
+            }
+        }
+
+        function saveOrders(ordersArr) {
+            try {
+                localStorage.setItem(STORAGE_KEY_ORDERS, JSON.stringify(ordersArr));
+            } catch (e) {
+                console.warn('Gagal menyimpan pesanan lokal:', e);
+            }
+        }
+
+        // App State
+        let currentStock = loadStock();
+        let cartQty = { ayam: 0, keju: 0, beef: 0 };
+        let allOrders = loadOrders();
+
+        // DOM Elements
+        const soldOutBanner = document.getElementById('soldOutBanner');
+        const orderForm = document.getElementById('orderForm');
+        const stickyBar = document.getElementById('stickyBar');
+        const variantsContainer = document.getElementById('variantsContainer');
+        const summaryLabel = document.getElementById('summaryLabel');
+        const summaryTotal = document.getElementById('summaryTotal');
+        const btnSubmitOrder = document.getElementById('btnSubmitOrder');
+        const btnSubmitText = document.getElementById('btnSubmitText');
+        const namaInput = document.getElementById('namaPemesan');
+        const waInput = document.getElementById('noWa');
+        const alamatContainer = document.getElementById('alamatContainer');
+        const alamatInput = document.getElementById('alamat');
+        const errQty = document.getElementById('errQty');
+        const errNama = document.getElementById('errNama');
+        const errWa = document.getElementById('errWa');
+        const errAlamat = document.getElementById('errAlamat');
+        const toast = document.getElementById('toast');
+
+        // Format currency to Rupiah
+        function formatRupiah(amount) {
+            return 'Rp ' + amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        }
+
+        // Custom Toast helper (never use alert)
+        let toastTimer;
+        function showToast(msg) {
+            toast.textContent = msg;
+            toast.classList.remove('hidden', 'toast-show');
+            void toast.offsetWidth;
+            toast.classList.add('toast-show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('hidden'), 2800);
+        }
+
+        // Render Variant Cards based on current stock & cart state
+        function renderVariants() {
+            let totalAvailable = 0;
+            variantsContainer.innerHTML = '';
+
+            VARIANTS.forEach(v => {
+                const remain = Math.max(0, Number(currentStock[v.id] ?? 0));
+                totalAvailable += remain;
+
+                if (cartQty[v.id] > remain) {
+                    cartQty[v.id] = remain;
+                }
+
+                const qty = cartQty[v.id];
+                const isSoldOut = remain === 0;
+                const subtotal = qty * v.price;
+
+                const card = document.createElement('div');
+                card.className = `p-4 rounded-2xl border-2 transition-all ${
+                    isSoldOut
+                        ? 'border-sageLight/70 bg-gray-50 opacity-75'
+                        : qty > 0
+                            ? 'border-sageDark bg-mintBg/70'
+                            : 'border-sageLight bg-creamGreen'
+                }`;
+
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="text-base">${v.emoji}</span>
+                                <h3 class="font-display text-base font-bold text-forest">${v.name}</h3>
+                                ${isSoldOut
+                                    ? `<span class="text-[10px] font-bold bg-coralSoft text-red-700 px-2 py-0.5 rounded-full">HABIS</span>`
+                                    : `<span class="text-[10px] font-bold bg-white text-sageDark px-2 py-0.5 rounded-full border border-sage/40">Sisa: ${remain} box (${remain * PCS_PER_BOX} pcs)</span>`
+                                }
+                            </div>
+                            <p class="text-[11px] text-forestSoft mt-1">${v.desc}</p>
+                            <p class="text-xs font-bold text-forest mt-1.5">${formatRupiah(v.price)} <span class="font-normal text-forestSoft">/ box</span></p>
+                        </div>
+
+                        <div class="flex items-center bg-white rounded-xl p-1 border border-sageLight shrink-0">
+                            <button type="button" data-action="minus" data-id="${v.id}"
+                                ${qty <= 0 ? 'disabled' : ''}
+                                class="w-8 h-8 rounded-lg font-bold text-lg flex items-center justify-center transition-transform active:scale-95 ${
+                                    qty <= 0 ? 'text-gray-300 cursor-not-allowed' : 'text-forest bg-creamGreen hover:bg-sageLight'
+                                }">−</button>
+                            <span class="w-7 text-center font-display text-base font-bold text-forest">${qty}</span>
+                            <button type="button" data-action="plus" data-id="${v.id}"
+                                ${isSoldOut || qty >= remain ? 'disabled' : ''}
+                                class="w-8 h-8 rounded-lg font-bold text-lg flex items-center justify-center transition-transform active:scale-95 ${
+                                    isSoldOut || qty >= remain
+                                        ? 'text-gray-300 bg-gray-100 cursor-not-allowed'
+                                        : 'text-white bg-sageDark hover:bg-forest'
+                                }">+</button>
+                        </div>
+                    </div>
+                    ${qty > 0 ? `
+                        <div class="mt-2.5 pt-2 border-t border-sage/25 flex items-center justify-between text-xs">
+                            <span class="text-forestSoft font-medium">Subtotal (${qty} box)</span>
+                            <span class="font-bold text-forest">${formatRupiah(subtotal)}</span>
+                        </div>
+                    ` : ''}
+                `;
+                variantsContainer.appendChild(card);
+            });
+
+            if (totalAvailable === 0) {
+                soldOutBanner.classList.remove('hidden');
+                orderForm.classList.add('hidden');
+                stickyBar.classList.add('hidden');
+            } else {
+                soldOutBanner.classList.add('hidden');
+                orderForm.classList.remove('hidden');
+                stickyBar.classList.remove('hidden');
+            }
+
+            updateSummary();
+        }
+
+        // Delegate +/- button clicks
+        variantsContainer.addEventListener('click', (e) => {
+            const btn = e.target.closest('button[data-action]');
+            if (!btn) return;
+            const id = btn.dataset.id;
+            const action = btn.dataset.action;
+            const remain = Math.max(0, Number(currentStock[id] ?? 0));
+
+            if (action === 'plus' && cartQty[id] < remain) {
+                cartQty[id]++;
+            } else if (action === 'minus' && cartQty[id] > 0) {
+                cartQty[id]--;
+            }
+            errQty.classList.add('hidden');
+            renderVariants();
+        });
+
+        // Update Grand Total in Sticky Bar
+        function updateSummary() {
+            let totalBoxes = 0;
+            let grandTotal = 0;
+            VARIANTS.forEach(v => {
+                totalBoxes += cartQty[v.id];
+                grandTotal += cartQty[v.id] * v.price;
+            });
+            summaryLabel.textContent = `${totalBoxes} Box (${totalBoxes * PCS_PER_BOX} pcs)`;
+            summaryTotal.textContent = formatRupiah(grandTotal);
+        }
+
+        // Toggle Alamat visibility based on Delivery option
+        function toggleAlamat() {
+            const selected = document.querySelector('input[name="pengiriman"]:checked').value;
+            if (selected === 'Ambil Sendiri') {
+                alamatContainer.classList.add('hidden');
+                errAlamat.classList.add('hidden');
+            } else {
+                alamatContainer.classList.remove('hidden');
+            }
+        }
+        document.querySelectorAll('input[name="pengiriman"]').forEach(r => r.addEventListener('change', toggleAlamat));
+
+        // Clear validation errors on input
+        namaInput.addEventListener('input', () => { errNama.classList.add('hidden'); namaInput.classList.remove('border-coral'); });
+        waInput.addEventListener('input', () => { errWa.classList.add('hidden'); waInput.classList.remove('border-coral'); });
+        alamatInput.addEventListener('input', () => { errAlamat.classList.add('hidden'); alamatInput.classList.remove('border-coral'); });
+
+        // Validate Order Form
+        function validateForm() {
+            const totalBoxes = VARIANTS.reduce((sum, v) => sum + cartQty[v.id], 0);
+            let ok = true;
+
+            if (totalBoxes === 0) {
+                errQty.classList.remove('hidden');
+                errQty.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                ok = false;
+            }
+            if (!namaInput.value.trim()) {
+                errNama.classList.remove('hidden');
+                namaInput.classList.add('border-coral');
+                if (ok) namaInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                ok = false;
+            }
+            if (!waInput.value.trim()) {
+                errWa.classList.remove('hidden');
+                waInput.classList.add('border-coral');
+                if (ok) waInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                ok = false;
+            }
+            const pengiriman = document.querySelector('input[name="pengiriman"]:checked').value;
+            if (pengiriman !== 'Ambil Sendiri' && !alamatInput.value.trim()) {
+                errAlamat.classList.remove('hidden');
+                alamatInput.classList.add('border-coral');
+                if (ok) alamatInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                ok = false;
+            }
+            return ok;
+        }
+
+        // Submit Order: deduct stock locally, save order, and open WhatsApp
+        btnSubmitOrder.addEventListener('click', () => {
+            if (!validateForm()) return;
+
+            const nama = namaInput.value.trim();
+            const noWa = waInput.value.trim();
+            const pengiriman = document.querySelector('input[name="pengiriman"]:checked').value;
+            const alamat = alamatInput.value.trim();
+
+            const itemsOrdered = VARIANTS
+                .filter(v => cartQty[v.id] > 0)
+                .map(v => ({
+                    id: v.id,
+                    name: v.name,
+                    boxes: cartQty[v.id],
+                    pcs: cartQty[v.id] * PCS_PER_BOX,
+                    price: v.price,
+                    subtotal: cartQty[v.id] * v.price
+                }));
+            const grandTotal = itemsOrdered.reduce((s, item) => s + item.subtotal, 0);
+
+            btnSubmitOrder.disabled = true;
+            btnSubmitText.textContent = 'Memproses...';
+
+            // Deduct stock
+            const updatedStock = { ...currentStock };
+            for (const item of itemsOrdered) {
+                const avail = Number(updatedStock[item.id] ?? 0);
+                if (item.boxes > avail) {
+                    showToast(`⚠️ Stok ${item.name} tidak mencukupi (tersisa ${avail} box).`);
+                    btnSubmitOrder.disabled = false;
+                    btnSubmitText.textContent = 'Pesan Sekarang';
+                    renderVariants();
+                    return;
+                }
+                updatedStock[item.id] = avail - item.boxes;
+            }
+            currentStock = updatedStock;
+            saveStock(currentStock);
+
+            // Save order record
+            allOrders.unshift({
+                id: 'ORD-' + Date.now(),
+                nama,
+                noWa,
+                pengiriman,
+                alamat: pengiriman === 'Ambil Sendiri' ? '-' : alamat,
+                items: itemsOrdered,
+                total: grandTotal,
+                createdAt: Date.now()
+            });
+            saveOrders(allOrders);
+
+            // Build formatted WhatsApp message
+            let msg = `Halo kak, saya mau pesan *Risol Mayo Lumer (Ready Stock)* 😊\n\n`;
+            msg += `*Rincian Pesanan:*\n`;
+            itemsOrdered.forEach(item => {
+                msg += `• ${item.name}: ${item.boxes} box (${item.pcs} pcs) — ${formatRupiah(item.subtotal)}\n`;
+            });
+            msg += `\n*Total Harga: ${formatRupiah(grandTotal)}*\n\n`;
+            msg += `*Biodata Pemesan:*\n`;
+            msg += `• Nama: ${nama}\n`;
+            msg += `• No. WA: ${noWa}\n`;
+            msg += `• Pengiriman: ${pengiriman}\n`;
+            if (pengiriman !== 'Ambil Sendiri') {
+                msg += `• Alamat: ${alamat}\n`;
+            }
+            msg += `\nMohon konfirmasi pengirimannya untuk *Sabtu, 2 Januari 2027* ya kak. Terima kasih! 🙏💚`;
+
+            // Reset cart & refresh UI
+            cartQty = { ayam: 0, keju: 0, beef: 0 };
+            renderVariants();
+            showToast('✅ Pesanan tercatat! Membuka WhatsApp...');
+
+            const waUrl = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`;
+            window.open(waUrl, '_blank');
+
+            btnSubmitOrder.disabled = false;
+            btnSubmitText.textContent = 'Pesan Sekarang';
+        });
+
+        // --- Panel Admin Logic ---
+        const pinModal = document.getElementById('pinModal');
+        const pinInput = document.getElementById('pinInput');
+        const errPin = document.getElementById('errPin');
+        const adminModal = document.getElementById('adminModal');
+        const adminStockInputs = document.getElementById('adminStockInputs');
+        const adminOrdersList = document.getElementById('adminOrdersList');
+        const adminOrderCount = document.getElementById('adminOrderCount');
+        const adminRevenue = document.getElementById('adminRevenue');
+
+        document.getElementById('btnOpenAdmin').addEventListener('click', () => {
+            pinInput.value = '';
+            errPin.classList.add('hidden');
+            pinModal.classList.remove('hidden');
+            setTimeout(() => pinInput.focus(), 100);
+        });
+        document.getElementById('btnCancelPin').addEventListener('click', () => {
+            pinModal.classList.add('hidden');
+        });
+        function tryLoginAdmin() {
+            if (pinInput.value.trim().toLowerCase() === ADMIN_PIN) {
+                pinModal.classList.add('hidden');
+                openAdminDashboard();
+            } else {
+                errPin.classList.remove('hidden');
+            }
+        }
+        document.getElementById('btnConfirmPin').addEventListener('click', tryLoginAdmin);
+        pinInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                tryLoginAdmin();
+            }
+        });
+        document.getElementById('btnCloseAdmin').addEventListener('click', () => {
+            adminModal.classList.add('hidden');
+        });
+
+        function openAdminDashboard() {
+            renderAdminStockInputs();
+            renderAdminOrders();
+            adminModal.classList.remove('hidden');
+        }
+
+        function renderAdminStockInputs() {
+            adminStockInputs.innerHTML = VARIANTS.map(v => `
+                <div class="flex items-center justify-between gap-3 bg-creamGreen p-3 rounded-xl border border-sageLight">
+                    <div>
+                        <p class="text-xs font-bold text-forest">${v.emoji} ${v.name}</p>
+                        <p class="text-[10px] text-forestSoft">Awal: ${v.initialBoxes} box (${v.initialBoxes * PCS_PER_BOX} pcs)</p>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <input type="number" min="0" max="99" id="admin-stock-${v.id}" value="${currentStock[v.id] ?? 0}"
+                            class="w-16 px-2 py-1.5 rounded-lg bg-white border border-sage text-center text-sm font-bold text-forest focus:outline-none focus:border-sageDark">
+                        <span class="text-[11px] font-semibold text-forestSoft">box</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderAdminOrders() {
+            const sorted = [...allOrders].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            adminOrderCount.textContent = sorted.length;
+            const totalRev = sorted.reduce((sum, o) => sum + Number(o.total || 0), 0);
+            adminRevenue.textContent = `Total: ${formatRupiah(totalRev)}`;
+
+            if (sorted.length === 0) {
+                adminOrdersList.innerHTML = '<p class="text-xs text-forestSoft text-center py-4">Belum ada pesanan masuk.</p>';
+                return;
+            }
+
+            adminOrdersList.innerHTML = sorted.map(o => {
+                const timeStr = o.createdAt
+                    ? new Date(o.createdAt).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+                    : '-';
+                const itemsText = (o.items || []).map(i => `${i.name} (${i.boxes} box)`).join(', ');
+                return `
+                    <div class="p-3 rounded-xl bg-creamGreen border border-sageLight text-xs space-y-1">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-bold text-forest">${o.nama}</span>
+                            <span class="text-[10px] text-forestSoft">${timeStr}</span>
+                        </div>
+                        <p class="text-forestSoft">${itemsText}</p>
+                        <div class="flex items-center justify-between pt-1">
+                            <span class="text-[11px] text-sageDark font-semibold">${o.pengiriman === 'Ambil Sendiri' ? 'Ambil Sendiri' : 'Antar'} • ${o.noWa}</span>
+                            <span class="font-bold text-forest">${formatRupiah(o.total || 0)}</span>
+                        </div>
+                        ${o.alamat && o.alamat !== '-' ? `<p class="text-[11px] text-forestSoft">📍 ${o.alamat}</p>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        document.getElementById('btnSaveStock').addEventListener('click', () => {
+            const newStock = {};
+            VARIANTS.forEach(v => {
+                const val = parseInt(document.getElementById(`admin-stock-${v.id}`).value, 10);
+                newStock[v.id] = isNaN(val) ? 0 : Math.max(0, val);
+            });
+            currentStock = newStock;
+            saveStock(currentStock);
+            renderVariants();
+            showToast('✅ Stok berhasil diperbarui!');
+        });
+
+        document.getElementById('btnResetStock').addEventListener('click', () => {
+            currentStock = { ...INITIAL_STOCK };
+            saveStock(currentStock);
+            renderAdminStockInputs();
+            renderVariants();
+            showToast('🔄 Stok di-reset ke awal (5 / 4 / 4 box)');
+        });
+
+        document.getElementById('btnResetOrders').addEventListener('click', () => {
+            allOrders = [];
+            saveOrders(allOrders);
+            renderAdminOrders();
+            showToast('🗑️ Daftar pesanan telah dikosongkan.');
+        });
+
+        document.getElementById('btnCopyRecap').addEventListener('click', () => {
+            if (allOrders.length === 0) {
+                showToast('Belum ada pesanan untuk disalin.');
+                return;
+            }
+            const lines = ['REKAP PESANAN RISOL MAYO LUMER', 'Pengiriman: Sabtu, 2 Januari 2027', ''];
+            allOrders.forEach((o, idx) => {
+                const itemsText = (o.items || []).map(i => `${i.name} ${i.boxes} box`).join(', ');
+                lines.push(`${idx + 1}. ${o.nama} (${o.noWa}) — ${itemsText} — ${formatRupiah(o.total || 0)} [${o.pengiriman}]${o.alamat && o.alamat !== '-' ? ' | ' + o.alamat : ''}`);
+            });
+            const totalRev = allOrders.reduce((s, o) => s + Number(o.total || 0), 0);
+            lines.push('', `TOTAL PENDAPATAN: ${formatRupiah(totalRev)}`);
+
+            const textarea = document.createElement('textarea');
+            textarea.value = lines.join('\n');
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('📋 Rekap pesanan berhasil disalin!');
+            } catch (err) {
+                showToast('⚠️ Gagal menyalin rekap.');
+            }
+            document.body.removeChild(textarea);
+        });
+
+        // Start app immediately (no loading delay, no external DB failure)
+        toggleAlamat();
+        renderVariants();
+    </script>
+</body>
+</html>
