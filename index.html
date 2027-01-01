@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gendhis Risol - Order Ready Stock</title>
+  <title>Risol Mayo Lumer - Order Ready Stock</title>
   <style>
     :root {
       --bg: #f1f8f2;
@@ -182,8 +182,8 @@
   <div class="container">
     <div class="header">
       <div class="badge">READY STOCK • SIAPA CEPAT DIA DAPAT</div>
-      <h1>Gendhis Risol</h1>
-      <p class="subtitle">Risol Mayo Lumer Homemade — Isi Ayam Suwir, Wortel, Telur & Mayo Creamy (Isi 5 pcs / box)</p>
+      <h1>Risol Mayo Lumer</h1>
+      <p class="subtitle">Homemade — Isi Ayam Suwir, Wortel, Telur & Mayo Creamy (Isi 5 pcs / box)</p>
     </div>
 
     <div class="info-box">
@@ -197,7 +197,7 @@
 
     <div id="soldOutBox" class="sold-out-box" style="display: none;">
       <h3 style="margin-top: 0;">Terima kasih banyak atas antusiasmenya!</h3>
-      <p style="margin-bottom: 0;">Semua varian Gendhis Risol sudah ludes terjual. Nantikan batch berikutnya ya!</p>
+      <p style="margin-bottom: 0;">Semua varian Risol Mayo Lumer sudah ludes terjual. Nantikan batch berikutnya ya!</p>
     </div>
 
     <form id="orderForm" style="display: none;">
@@ -278,7 +278,6 @@
         if (json.status === "ok" && json.stock) {
           stockData = json.stock;
         } else if (json.status === "ok" && Array.isArray(json.stok)) {
-          // Antisipasi jika Apps Script mengembalikan format array
           json.stok.forEach(item => {
             const code = String(item.kode).trim().toLowerCase();
             if (stockData[code]) {
@@ -410,7 +409,7 @@
         if (cart.keju > 0) detailPesanan += `- Risol Keju: ${cart.keju} box\n`;
         if (cart.beef > 0) detailPesanan += `- Risol Beef: ${cart.beef} box\n`;
 
-        const teksWA = `Halo Gendhis Risol! Saya mau pesan Ready Stock (Pengiriman Sabtu, 2 Jan 2027):\n\n` +
+        const teksWA = `Halo kak! Saya mau pesan Ready Stock Risol Mayo Lumer (Pengiriman Sabtu, 2 Jan 2027):\n\n` +
           `Nama: ${nama}\n` +
           `No. WA: ${wa}\n` +
           `Opsi: ${pengantaran}\n` +
