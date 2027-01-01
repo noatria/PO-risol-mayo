@@ -1,457 +1,111 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Risol Mayo Lumer - Order Ready Stock</title>
-  <style>
-    :root {
-      --bg: #f1f8f2;
-      --card: #ffffff;
-      --primary: #5b9a68;
-      --primary-dark: #43784e;
-      --accent: #e6f3e8;
-      --text: #2c4030;
-      --muted: #627a66;
-      --danger: #d9534f;
-      --border: #cfe3d2;
-    }
-    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-    body {
-      margin: 0;
-      padding: 16px;
-      background: var(--bg);
-      color: var(--text);
-      display: flex;
-      justify-content: center;
-    }
-    .container {
-      width: 100%;
-      max-width: 480px;
-      background: var(--card);
-      border-radius: 20px;
-      padding: 20px;
-      box-shadow: 0 8px 24px rgba(67, 120, 78, 0.12);
-      border: 1px solid var(--border);
-    }
-    .header {
-      text-align: center;
-      margin-bottom: 16px;
-    }
-    .badge {
-      display: inline-block;
-      background: var(--accent);
-      color: var(--primary-dark);
-      font-weight: 700;
-      font-size: 12px;
-      padding: 4px 12px;
-      border-radius: 999px;
-      margin-bottom: 6px;
-    }
-    h1 {
-      margin: 4px 0;
-      font-size: 26px;
-      color: var(--primary-dark);
-    }
-    .subtitle {
-      font-size: 13px;
-      color: var(--muted);
-      margin: 0;
-      line-height: 1.4;
-    }
-    .info-box {
-      background: var(--accent);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 12.5px;
-      margin-bottom: 16px;
-      border: 1px dashed var(--primary);
-      text-align: center;
-    }
-    .variant-card {
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #fafdfb;
-    }
-    .variant-card.habis { opacity: 0.6; background: #f4f4f4; }
-    .variant-info h3 { margin: 0 0 2px; font-size: 15px; }
-    .variant-price { font-size: 13px; font-weight: 700; color: var(--primary-dark); }
-    .variant-stock { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .variant-stock.empty { color: var(--danger); font-weight: 700; }
-    .qty-ctrl {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .qty-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 10px;
-      border: none;
-      background: var(--primary);
-      color: #fff;
-      font-size: 18px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    .qty-btn:disabled { background: #b8c9bc; cursor: not-allowed; }
-    .qty-val { min-width: 22px; text-align: center; font-weight: 700; font-size: 15px; }
-    label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 4px; }
-    input, select, textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      font-size: 14px;
-      outline: none;
-      background: #fafdfb;
-    }
-    input:focus, select:focus, textarea:focus { border-color: var(--primary); background: #fff; }
-    .total-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: var(--accent);
-      padding: 12px 14px;
-      border-radius: 12px;
-      margin: 16px 0;
-      font-weight: 700;
-    }
-    .btn-submit {
-      width: 100%;
-      padding: 13px;
-      border: none;
-      border-radius: 12px;
-      background: var(--primary);
-      color: #fff;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn-submit:hover { background: var(--primary-dark); }
-    .btn-submit:disabled { background: #a8baa9; cursor: not-allowed; }
-    .sold-out-box, .loading-box {
-      text-align: center;
-      padding: 24px 12px;
-      background: #fff7f7;
-      border: 1px solid #f2c6c6;
-      border-radius: 14px;
-      color: var(--danger);
-      margin-bottom: 12px;
-    }
-    .loading-box {
-      background: var(--accent);
-      border-color: var(--border);
-      color: var(--primary-dark);
-    }
-    .status-msg {
-      text-align: center;
-      font-size: 13px;
-      margin-top: 10px;
-      padding: 8px;
-      border-radius: 8px;
-      display: none;
-    }
-    .status-msg.err { display: block; background: #fdecea; color: var(--danger); }
-    .status-msg.ok { display: block; background: var(--accent); color: var(--primary-dark); }
-    .admin-toggle {
-      text-align: center;
-      margin-top: 18px;
-      font-size: 12px;
-      color: var(--muted);
-      cursor: pointer;
-      text-decoration: underline;
-    }
-    .admin-panel {
-      display: none;
-      margin-top: 12px;
-      padding: 12px;
-      border-radius: 12px;
-      background: #f5f9f6;
-      border: 1px solid var(--border);
-      font-size: 13px;
-    }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <div class="header">
-      <div class="badge">READY STOCK • SIAPA CEPAT DIA DAPAT</div>
-      <h1>Risol Mayo Lumer</h1>
-      <p class="subtitle">Homemade — Isi Ayam Suwir, Wortel, Telur & Mayo Creamy (Isi 5 pcs / box)</p>
-    </div>
-
-    <div class="info-box">
-      <strong>Pengiriman:</strong> Sabtu, 2 Januari 2027<br />
-      <strong>FREE ONGKIR</strong> khusus Area Bukit Datuk
-    </div>
-
-    <div id="loadingBox" class="loading-box">
-      Memuat sisa stok terbaru dari server...
-    </div>
-
-    <div id="soldOutBox" class="sold-out-box" style="display: none;">
-      <h3 style="margin-top: 0;">Terima kasih banyak atas antusiasmenya!</h3>
-      <p style="margin-bottom: 0;">Semua varian Risol Mayo Lumer sudah ludes terjual. Nantikan batch berikutnya ya!</p>
-    </div>
-
-    <form id="orderForm" style="display: none;">
-      <div id="variantsContainer"></div>
-
-      <label for="nama">Nama Pemesan</label>
-      <input type="text" id="nama" required placeholder="Contoh: Budi" />
-
-      <label for="wa">No. WhatsApp</label>
-      <input type="tel" id="wa" required placeholder="Contoh: 081234567890" />
-
-      <label for="pengantaran">Opsi Pengantaran</label>
-      <select id="pengantaran" required>
-        <option value="Antar">Antar ke Alamat (Free Ongkir Bukit Datuk)</option>
-        <option value="Ambil sendiri">Ambil Sendiri</option>
-      </select>
-
-      <div id="alamatWrapper">
-        <label for="alamat">Alamat Pengiriman</label>
-        <textarea id="alamat" rows="2" placeholder="Masukkan alamat lengkap / patokan"></textarea>
-      </div>
-
-      <div class="total-bar">
-        <span>Total Pembayaran</span>
-        <span id="totalHargaText">Rp 0</span>
-      </div>
-
-      <button type="submit" id="btnSubmit" class="btn-submit">Pesan Sekarang & Kirim ke WA</button>
-      <div id="statusMsg" class="status-msg"></div>
-    </form>
-
-    <div class="admin-toggle" onclick="toggleAdmin()">Panel Admin</div>
-    <div id="adminPanel" class="admin-panel">
-      <div id="adminLogin">
-        <label for="adminPin" style="margin-top: 0;">Masukkan PIN Admin</label>
-        <div style="display: flex; gap: 8px;">
-          <input type="password" id="adminPin" placeholder="PIN" />
-          <button type="button" class="qty-btn" style="width: auto; padding: 0 14px; font-size: 13px;" onclick="loginAdmin()">Masuk</button>
-        </div>
-        <div id="adminErr" style="color: var(--danger); font-size: 12px; margin-top: 4px;"></div>
-      </div>
-      <div id="adminContent" style="display: none;">
-        <p style="margin: 0 0 8px;"><strong>Kelola Data:</strong> Semua pesanan dan sisa stok terkelola langsung di Google Sheet.</p>
-        <a href="https://docs.google.com/spreadsheets/d/1YD_SPMJi7aPjy9Cwk6NODx4auPRuRPl3TYSB06GPoYU/edit" target="_blank" style="display:inline-block; padding:8px 12px; background:var(--primary); color:#fff; border-radius:8px; text-decoration:none; font-weight:600;">Buka Google Sheet Rekap</a>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxwTg8JISNmlR47H3MJop35JQfQDSbcq-cnbOi6Jf-Hagsfm4MXsYw30IIifDqwnRPG/exec";
-    const SELLER_WA = "6285159007093";
-    const ADMIN_PIN = "risolgendhis";
-
-    let stockData = {
-      ayam: { name: "Risol Ayam", price: 25000, remainingBoxes: 0 },
-      keju: { name: "Risol Keju", price: 30000, remainingBoxes: 0 },
-      beef: { name: "Risol Beef", price: 35000, remainingBoxes: 0 }
-    };
-    let cart = { ayam: 0, keju: 0, beef: 0 };
-
-    function formatRupiah(num) {
-      return "Rp " + Number(num || 0).toLocaleString("id-ID");
-    }
-
-    async function loadStock() {
-      const loadingBox = document.getElementById("loadingBox");
-      const soldOutBox = document.getElementById("soldOutBox");
-      const orderForm = document.getElementById("orderForm");
-
-      loadingBox.style.display = "block";
-      soldOutBox.style.display = "none";
-      orderForm.style.display = "none";
-
-      try {
-        const res = await fetch(SCRIPT_URL + "?t=" + Date.now());
-        const json = await res.json();
-
-        if (json.status === "ok" && json.stock) {
-          stockData = json.stock;
-        } else if (json.status === "ok" && Array.isArray(json.stok)) {
-          json.stok.forEach(item => {
-            const code = String(item.kode).trim().toLowerCase();
-            if (stockData[code]) {
-              stockData[code] = {
-                name: item.varian,
-                price: Number(item.harga),
-                remainingBoxes: Number(item.sisaBox)
-              };
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Risol Mayo Lumer - Ready Stock</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka (cute & rounded) & Plus Jakarta Sans (clean body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind Custom Theme -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Fredoka', 'sans-serif'],
+                        body: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        mintBg: '#EEF8F0',
+                        creamGreen: '#F6FBF7',
+                        sageLight: '#DCEEE0',
+                        sage: '#8DBFA0',
+                        sageDark: '#4F7D63',
+                        forest: '#2E4C3C',
+                        forestSoft: '#537361',
+                        butter: '#FDE68A',
+                        butterDark: '#D97706',
+                        coral: '#F87171',
+                        coralSoft: '#FEE2E2',
+                        waGreen: '#25D366',
+                        waGreenDark: '#1DA851',
+                    }
+                }
             }
-          });
         }
-
-        loadingBox.style.display = "none";
-
-        const totalRemaining =
-          (Number(stockData.ayam?.remainingBoxes) || 0) +
-          (Number(stockData.keju?.remainingBoxes) || 0) +
-          (Number(stockData.beef?.remainingBoxes) || 0);
-
-        if (totalRemaining <= 0) {
-          soldOutBox.style.display = "block";
-          orderForm.style.display = "none";
-        } else {
-          soldOutBox.style.display = "none";
-          orderForm.style.display = "block";
-          renderVariants();
+    </script>
+    <style>
+        /* Soft pastel green checkered grid matching the cute green flyer */
+        body {
+            background-color: #EEF8F0;
+            background-image:
+                linear-gradient(rgba(141, 191, 160, 0.22) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(141, 191, 160, 0.22) 1px, transparent 1px);
+            background-size: 26px 26px;
         }
-      } catch (err) {
-        loadingBox.innerHTML = "Gagal memuat stok dari server. <br><button type='button' onclick='loadStock()' style='margin-top:8px;padding:6px 12px;border:none;border-radius:8px;background:#5b9a68;color:#fff;cursor:pointer;'>Coba Lagi</button>";
-        console.error(err);
-      }
-    }
+        .cute-card {
+            box-shadow: 0 10px 25px -5px rgba(46, 76, 60, 0.08), 0 6px 10px -6px rgba(46, 76, 60, 0.04);
+        }
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        @keyframes slideUpFade {
+            from { opacity: 0; transform: translate(-50%, 16px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+        .toast-show {
+            animation: slideUpFade 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="font-body text-forest min-h-screen pb-36">
 
-    function renderVariants() {
-      const container = document.getElementById("variantsContainer");
-      container.innerHTML = "";
-      ["ayam", "keju", "beef"].forEach(code => {
-        const item = stockData[code];
-        const rem = Number(item.remainingBoxes) || 0;
-        const isHabis = rem <= 0;
-        if (cart[code] > rem) cart[code] = rem;
+    <!-- Main App Container -->
+    <div class="max-w-md mx-auto px-4 pt-5 pb-8">
 
-        const div = document.createElement("div");
-        div.className = "variant-card" + (isHabis ? " habis" : "");
-        div.innerHTML = `
-          <div class="variant-info">
-            <h3>${item.name}</h3>
-            <div class="variant-price">${formatRupiah(item.price)} / box (5 pcs)</div>
-            <div class="variant-stock ${isHabis ? "empty" : ""}">
-              ${isHabis ? "STOK HABIS" : `Sisa: ${rem} box (${rem * 5} pcs)`}
+        <!-- Header Card -->
+        <header class="bg-white rounded-3xl p-5 text-center border-2 border-sageLight cute-card relative overflow-hidden mb-5">
+            <!-- Soft decorative circles -->
+            <div class="absolute -top-7 -right-7 w-24 h-24 bg-sageLight/60 rounded-full"></div>
+            <div class="absolute -bottom-7 -left-7 w-20 h-20 bg-mintBg rounded-full"></div>
+
+            <!-- Ready Stock Badge -->
+            <div class="inline-flex items-center gap-1.5 bg-mintBg text-sageDark px-3.5 py-1.5 rounded-full text-xs font-bold tracking-wide mb-3 border border-sage/40 relative z-10">
+                <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span>READY STOCK • Siapa Cepat Dia Dapat!</span>
             </div>
-          </div>
-          <div class="qty-ctrl">
-            <button type="button" class="qty-btn" onclick="changeQty('${code}', -1)" ${cart[code] <= 0 ? "disabled" : ""}>−</button>
-            <span class="qty-val">${cart[code]}</span>
-            <button type="button" class="qty-btn" onclick="changeQty('${code}', 1)" ${cart[code] >= rem || isHabis ? "disabled" : ""}>+</button>
-          </div>
-        `;
-        container.appendChild(div);
-      });
-      updateTotal();
-    }
 
-    function changeQty(code, delta) {
-      const rem = Number(stockData[code].remainingBoxes) || 0;
-      cart[code] = Math.max(0, Math.min(rem, cart[code] + delta));
-      renderVariants();
-    }
+            <!-- Title -->
+            <h1 class="font-display text-3xl sm:text-4xl font-bold text-forest leading-tight tracking-tight relative z-10">
+                RISOL MAYO <span class="text-sageDark">LUMER</span>
+            </h1>
 
-    function updateTotal() {
-      const total =
-        cart.ayam * stockData.ayam.price +
-        cart.keju * stockData.keju.price +
-        cart.beef * stockData.beef.price;
-      document.getElementById("totalHargaText").textContent = formatRupiah(total);
-    }
+            <!-- Tagline -->
+            <p class="font-display text-sm sm:text-base font-medium text-forestSoft mt-1.5 relative z-10">
+                ✨ Crispy di Luar, Creamy Lumer di Dalam! ✨
+            </p>
 
-    document.getElementById("pengantaran").addEventListener("change", function () {
-      document.getElementById("alamatWrapper").style.display =
-        this.value === "Antar" ? "block" : "none";
-    });
+            <!-- Feature Pills -->
+            <div class="flex flex-wrap justify-center gap-2 mt-4 relative z-10">
+                <span class="bg-creamGreen text-forest text-xs font-semibold px-3 py-1.5 rounded-full border border-sageLight">
+                    📦 1 Box = 5 Pcs
+                </span>
+                <span class="bg-creamGreen text-forest text-xs font-semibold px-3 py-1.5 rounded-full border border-sageLight">
+                    🛵 Free Ongkir Bukit Datuk
+                </span>
+                <span class="bg-creamGreen text-forest text-xs font-semibold px-3 py-1.5 rounded-full border border-sageLight">
+                    📅 Pengiriman: Sabtu, 2 Januari 2027
+                </span>
+            </div>
+        </header>
 
-    document.getElementById("orderForm").addEventListener("submit", async function (e) {
-      e.preventDefault();
-      const statusMsg = document.getElementById("statusMsg");
-      const btn = document.getElementById("btnSubmit");
-      statusMsg.className = "status-msg";
-      statusMsg.style.display = "none";
-
-      const totalQty = cart.ayam + cart.keju + cart.beef;
-      if (totalQty <= 0) {
-        statusMsg.textContent = "Pilih minimal 1 box risol terlebih dahulu.";
-        statusMsg.className = "status-msg err";
-        return;
-      }
-
-      const nama = document.getElementById("nama").value.trim();
-      const wa = document.getElementById("wa").value.trim();
-      const pengantaran = document.getElementById("pengantaran").value;
-      const alamat = pengantaran === "Antar" ? document.getElementById("alamat").value.trim() : "Ambil sendiri";
-      const totalHarga =
-        cart.ayam * stockData.ayam.price +
-        cart.keju * stockData.keju.price +
-        cart.beef * stockData.beef.price;
-
-      btn.disabled = true;
-      btn.textContent = "Memproses pesanan...";
-
-      const payload = {
-        nama: nama,
-        wa: wa,
-        pengantaran: pengantaran,
-        alamat: alamat,
-        ayam: cart.ayam,
-        keju: cart.keju,
-        beef: cart.beef
-      };
-
-      try {
-        await fetch(SCRIPT_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
-
-        let detailPesanan = "";
-        if (cart.ayam > 0) detailPesanan += `- Risol Ayam: ${cart.ayam} box\n`;
-        if (cart.keju > 0) detailPesanan += `- Risol Keju: ${cart.keju} box\n`;
-        if (cart.beef > 0) detailPesanan += `- Risol Beef: ${cart.beef} box\n`;
-
-        const teksWA = `Halo kak! Saya mau pesan Ready Stock Risol Mayo Lumer (Pengiriman Sabtu, 2 Jan 2027):\n\n` +
-          `Nama: ${nama}\n` +
-          `No. WA: ${wa}\n` +
-          `Opsi: ${pengantaran}\n` +
-          (pengantaran === "Antar" ? `Alamat: ${alamat}\n` : "") +
-          `\nPesanan:\n${detailPesanan}\n` +
-          `Total: ${formatRupiah(totalHarga)}\n\nTerima kasih!`;
-
-        statusMsg.textContent = "Pesanan berhasil dicatat! Mengarahkan ke WhatsApp...";
-        statusMsg.className = "status-msg ok";
-
-        cart = { ayam: 0, keju: 0, beef: 0 };
-        setTimeout(() => {
-          window.open(`https://wa.me/${SELLER_WA}?text=${encodeURIComponent(teksWA)}`, "_blank");
-          loadStock();
-          btn.disabled = false;
-          btn.textContent = "Pesan Sekarang & Kirim ke WA";
-        }, 800);
-      } catch (err) {
-        statusMsg.textContent = "Terjadi kesalahan saat mengirim pesanan. Coba lagi ya.";
-        statusMsg.className = "status-msg err";
-        btn.disabled = false;
-        btn.textContent = "Pesan Sekarang & Kirim ke WA";
-      }
-    });
-
-    function toggleAdmin() {
-      const panel = document.getElementById("adminPanel");
-      panel.style.display = panel.style.display === "block" ? "none" : "block";
-    }
-
-    function loginAdmin() {
-      const pin = document.getElementById("adminPin").value;
-      if (pin === ADMIN_PIN) {
-        document.getElementById("adminLogin").style.display = "none";
-        document.getElementById("adminContent").style.display = "block";
-        document.getElementById("adminErr").textContent = "";
-      } else {
-        document.getElementById("adminErr").textContent = "PIN salah.";
-      }
-    }
-
-    window.addEventListener("DOMContentLoaded", loadStock);
-  </script>
-</body>
-</html>
+        <!-- Loading Card -->
+        <div id="loadingBox" class="bg-white rounded-3xl p-6 text-center border-2 border-sageLight cute-card mb-5">
+            <div class="inline-block w-8 h-8 border-4 border-sageLight border-t-sageDark rounded-full animate-spin mb-3"></div>
+            <p class="font-display text-base
