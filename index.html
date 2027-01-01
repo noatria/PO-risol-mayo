@@ -108,4 +108,579 @@
         <!-- Loading Card -->
         <div id="loadingBox" class="bg-white rounded-3xl p-6 text-center border-2 border-sageLight cute-card mb-5">
             <div class="inline-block w-8 h-8 border-4 border-sageLight border-t-sageDark rounded-full animate-spin mb-3"></div>
-            <p class="font-display text-base
+            <p class="font-display text-base font-bold text-forest">Memuat sisa stok terbaru...</p>
+            <p class="text-xs text-forestSoft mt-1">Sedang menyinkronkan data dengan Google Sheet</p>
+        </div>
+
+        <!-- Error Card -->
+        <div id="errorBox" class="hidden bg-white rounded-3xl p-6 text-center border-2 border-coral/40 cute-card mb-5">
+            <div class="text-4xl mb-2">⚠️</div>
+            <h2 class="font-display text-lg font-bold text-forest">Gagal memuat stok dari server</h2>
+            <p class="text-xs text-forestSoft mt-1 mb-4">Pastikan koneksi internet aktif lalu coba muat ulang.</p>
+            <button type="button" id="btnRetryLoad" class="px-5 py-2.5 rounded-2xl bg-sageDark hover:bg-forest text-white font-display font-semibold text-sm transition-colors">
+                Coba Lagi
+            </button>
+        </div>
+
+        <!-- All Sold Out Banner (Shown automatically when all 3 variants reach 0 stock) -->
+        <div id="soldOutBanner" class="hidden bg-white rounded-3xl p-6 text-center border-2 border-coral/40 cute-card mb-5">
+            <div class="text-5xl mb-2">🥺</div>
+            <span class="inline-block bg-coralSoft text-red-700 text-xs font-bold px-3.5 py-1 rounded-full mb-2">
+                SOLD OUT
+            </span>
+            <h2 class="font-display text-2xl font-bold text-forest leading-snug">
+                STOK HABIS
+            </h2>
+            <p class="text-sm text-forestSoft mt-2 leading-relaxed">
+                Terima kasih banyak antusiasmenya! Semua varian <strong>Risol Mayo Lumer</strong> sudah ludes terjual. Nantikan batch berikutnya ya kak 💚
+            </p>
+        </div>
+
+        <!-- Order Form -->
+        <form id="orderForm" class="hidden space-y-4" novalidate>
+
+            <!-- Section 1: Variants Selector -->
+            <section class="bg-white rounded-3xl p-5 border-2 border-sageLight cute-card">
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <h2 class="font-display text-lg font-bold text-forest">Pilih Varian Risol</h2>
+                        <p class="text-xs text-forestSoft">Semua harga per box (isi 5 pcs)</p>
+                    </div>
+                    <button type="button" id="btnRefreshStock" class="text-[11px] font-bold text-sageDark bg-mintBg hover:bg-sageLight px-2.5 py-1 rounded-full border border-sage/30 transition-colors">
+                        ↻ Live Stok
+                    </button>
+                </div>
+
+                <!-- Dynamic Variant Cards Container -->
+                <div id="variantsContainer" class="space-y-3"></div>
+
+                <p id="errQty" class="text-xs text-red-600 font-semibold mt-3 hidden bg-coralSoft/60 px-3 py-2 rounded-xl border border-coral/30">
+                    Pilih minimal 1 box varian risol dulu ya kak 😊
+                </p>
+            </section>
+
+            <!-- Section 2: Buyer Biodata -->
+            <section class="bg-white rounded-3xl p-5 border-2 border-sageLight cute-card space-y-4">
+                <h2 class="font-display text-lg font-bold text-forest">Biodata Pemesan 📝</h2>
+
+                <div>
+                    <label for="namaPemesan" class="block text-xs font-bold text-forest mb-1.5">
+                        Nama Lengkap <span class="text-red-500">*</span>
+                    </label>
+                    <input type="text" id="namaPemesan" placeholder="Contoh: Rina Sari" required
+                        class="w-full px-4 py-3 rounded-2xl bg-creamGreen border-2 border-sageLight text-sm font-medium text-forest placeholder-forestSoft/50 focus:outline-none focus:border-sageDark transition-colors">
+                    <p id="errNama" class="text-xs text-red-600 font-semibold mt-1 hidden">Mohon isi nama lengkap dulu ya kak</p>
+                </div>
+
+                <div>
+                    <label for="noWa" class="block text-xs font-bold text-forest mb-1.5">
+                        No. WhatsApp <span class="text-red-500">*</span>
+                    </label>
+                    <input type="tel" id="noWa" placeholder="Contoh: 081234567890" required
+                        class="w-full px-4 py-3 rounded-2xl bg-creamGreen border-2 border-sageLight text-sm font-medium text-forest placeholder-forestSoft/50 focus:outline-none focus:border-sageDark transition-colors">
+                    <p id="errWa" class="text-xs text-red-600 font-semibold mt-1 hidden">Mohon isi nomor WhatsApp yang aktif ya kak</p>
+                </div>
+            </section>
+
+            <!-- Section 3: Delivery Options -->
+            <section class="bg-white rounded-3xl p-5 border-2 border-sageLight cute-card space-y-3">
+                <h2 class="font-display text-lg font-bold text-forest">Opsi Pengantaran 🛵</h2>
+
+                <div class="space-y-2.5">
+                    <label class="flex items-start gap-3 p-3.5 rounded-2xl border-2 border-sageLight bg-creamGreen cursor-pointer has-[:checked]:border-sageDark has-[:checked]:bg-mintBg transition-all">
+                        <input type="radio" name="pengiriman" value="Antar (Free Ongkir Area Bukit Datuk)" checked class="mt-0.5 accent-emerald-600 w-4 h-4">
+                        <div>
+                            <p class="text-xs font-bold text-forest">Antar — Area Bukit Datuk</p>
+                            <p class="text-[11px] font-semibold text-emerald-700 mt-0.5">Free Ongkir!</p>
+                        </div>
+                    </label>
+
+                    <label class="flex items-start gap-3 p-3.5 rounded-2xl border-2 border-sageLight bg-creamGreen cursor-pointer has-[:checked]:border-sageDark has-[:checked]:bg-mintBg transition-all">
+                        <input type="radio" name="pengiriman" value="Ambil Sendiri" class="mt-0.5 accent-emerald-600 w-4 h-4">
+                        <div>
+                            <p class="text-xs font-bold text-forest">Ambil Sendiri</p>
+                            <p class="text-[11px] text-forestSoft mt-0.5">Shareloc lokasi dikirim via WhatsApp</p>
+                        </div>
+                    </label>
+                </div>
+
+                <!-- Address Field (Only shown when Antar is selected) -->
+                <div id="alamatContainer" class="pt-1">
+                    <label for="alamat" class="block text-xs font-bold text-forest mb-1.5">
+                        Alamat Pengiriman <span class="text-red-500">*</span>
+                    </label>
+                    <textarea id="alamat" rows="2" placeholder="Contoh: Jl. Bukit Datuk Lama Blok C No. 12 (pagar putih)"
+                        class="w-full px-4 py-3 rounded-2xl bg-creamGreen border-2 border-sageLight text-sm font-medium text-forest placeholder-forestSoft/50 focus:outline-none focus:border-sageDark transition-colors resize-none"></textarea>
+                    <p id="errAlamat" class="text-xs text-red-600 font-semibold mt-1 hidden">Mohon isi alamat pengiriman untuk pengantaran ya kak</p>
+                </div>
+            </section>
+        </form>
+
+        <!-- Discreet Footer & Admin Panel Toggle -->
+        <footer class="text-center mt-8 space-y-2">
+            <p class="text-xs text-forestSoft font-medium">Siapa cepat dia dapat • Stok langsung berkurang otomatis 💚</p>
+            <button type="button" id="btnOpenAdmin"
+                class="text-[11px] text-forestSoft/70 hover:text-forest underline decoration-dotted transition-colors py-1 px-3">
+                Panel Admin
+            </button>
+        </footer>
+    </div>
+
+    <!-- Sticky Bottom Summary & WhatsApp CTA -->
+    <div id="stickyBar" class="hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t-2 border-sageLight shadow-[0_-8px_20px_-6px_rgba(46,76,60,0.12)] z-40">
+        <div class="max-w-md mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+            <div>
+                <p class="text-[11px] font-semibold text-forestSoft" id="summaryLabel">0 Box dipilih</p>
+                <p class="font-display text-xl font-bold text-forest leading-tight" id="summaryTotal">Rp 0</p>
+            </div>
+
+            <button type="button" id="btnSubmitOrder"
+                class="flex-1 max-w-[225px] bg-waGreen hover:bg-waGreenDark disabled:opacity-60 disabled:cursor-not-allowed text-white font-display font-semibold text-sm sm:text-base py-3.5 px-4 rounded-2xl shadow-lg shadow-waGreen/25 flex items-center justify-center gap-2 active:scale-95 transition-all">
+                <svg class="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
+                    <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
+                </svg>
+                <span id="btnSubmitText">Pesan Sekarang</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Custom Modal: PIN Login for Panel Admin -->
+    <div id="pinModal" class="hidden fixed inset-0 bg-forest/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 w-full max-w-xs border-2 border-sageLight cute-card text-center">
+            <h3 class="font-display text-lg font-bold text-forest mb-1">Akses Panel Admin</h3>
+            <p class="text-xs text-forestSoft mb-4">Masukkan kata sandi admin untuk membuka rekap &amp; stok</p>
+            <input type="password" id="pinInput" placeholder="Masukkan kata sandi" autocomplete="off"
+                class="w-full px-4 py-3 rounded-2xl bg-creamGreen border-2 border-sageLight text-center font-display text-base focus:outline-none focus:border-sageDark">
+            <p id="errPin" class="text-xs text-red-600 font-semibold mt-2 hidden">Kata sandi salah, silakan coba lagi.</p>
+            <div class="flex gap-2 mt-4">
+                <button type="button" id="btnCancelPin" class="flex-1 py-2.5 rounded-xl bg-mintBg text-forest text-xs font-bold hover:bg-sageLight transition-colors">
+                    Batal
+                </button>
+                <button type="button" id="btnConfirmPin" class="flex-1 py-2.5 rounded-xl bg-sageDark text-white text-xs font-bold hover:bg-forest transition-colors">
+                    Masuk
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Modal: Admin Dashboard -->
+    <div id="adminModal" class="hidden fixed inset-0 bg-forest/50 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-white rounded-3xl w-full max-w-md max-h-[90vh] flex flex-col border-2 border-sageLight cute-card overflow-hidden">
+            <!-- Header -->
+            <div class="px-5 py-4 bg-mintBg border-b border-sageLight flex items-center justify-between">
+                <div>
+                    <h3 class="font-display text-lg font-bold text-forest">Panel Admin</h3>
+                    <p class="text-[11px] text-forestSoft">Terhubung ke Google Sheet real-time</p>
+                </div>
+                <button type="button" id="btnCloseAdmin" class="w-8 h-8 rounded-full bg-white text-forest font-bold text-sm border border-sageLight hover:bg-coralSoft hover:text-red-600 transition-colors">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Scrollable Body -->
+            <div class="p-5 overflow-y-auto space-y-5 flex-1">
+                <div class="p-4 rounded-2xl bg-creamGreen border-2 border-sageLight space-y-2.5">
+                    <h4 class="font-display text-sm font-bold text-forest">Kelola Stok &amp; Rekap Pesanan</h4>
+                    <p class="text-xs text-forestSoft leading-relaxed">
+                        Semua pesanan masuk dari semua HP otomatis tercatat di tab <strong>Pesanan</strong>, dan sisa stok terkelola langsung dari tab <strong>Stok</strong> di Google Sheet.
+                    </p>
+                    <a href="https://docs.google.com/spreadsheets/d/1YD_SPMJi7aPjy9Cwk6NODx4auPRuRPl3TYSB06GPoYU/edit" target="_blank"
+                        class="block w-full text-center py-2.5 rounded-xl bg-sageDark hover:bg-forest text-white text-xs font-bold transition-colors">
+                        Buka Google Sheet Rekap ↗
+                    </a>
+                </div>
+
+                <div>
+                    <h4 class="font-display text-sm font-bold text-forest mb-2">Ringkasan Sisa Stok Saat Ini</h4>
+                    <div id="adminStockSummary" class="space-y-2"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Toast Notification -->
+    <div id="toast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 bg-forest text-white text-xs font-bold px-5 py-3 rounded-full shadow-xl z-50 whitespace-nowrap">
+        Pesan
+    </div>
+
+    <script>
+        // Google Apps Script Web App URL & App Configuration
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxwTg8JISNmlR47H3MJop35JQfQDSbcq-cnbOi6Jf-Hagsfm4MXsYw30IIifDqwnRPG/exec';
+        const WA_NUMBER = '6285159007093';
+        const ADMIN_PIN = 'risolgendhis';
+        const PCS_PER_BOX = 5;
+
+        const VARIANTS = [
+            { id: 'ayam', name: 'Risol Ayam', price: 25000, emoji: '🍗', desc: 'Ayam suwir gurih + wortel + telur + mayo' },
+            { id: 'keju', name: 'Risol Keju', price: 30000, emoji: '🧀', desc: 'Isian keju melimpah + mayo creamy' },
+            { id: 'beef', name: 'Risol Beef', price: 35000, emoji: '🥩', desc: 'Smoked beef gurih + telur + mayo lumer' },
+        ];
+
+        // Live Stock State from Google Sheets
+        let currentStock = { ayam: 0, keju: 0, beef: 0 };
+        let cartQty = { ayam: 0, keju: 0, beef: 0 };
+
+        // DOM Elements
+        const loadingBox = document.getElementById('loadingBox');
+        const errorBox = document.getElementById('errorBox');
+        const soldOutBanner = document.getElementById('soldOutBanner');
+        const orderForm = document.getElementById('orderForm');
+        const stickyBar = document.getElementById('stickyBar');
+        const variantsContainer = document.getElementById('variantsContainer');
+        const summaryLabel = document.getElementById('summaryLabel');
+        const summaryTotal = document.getElementById('summaryTotal');
+        const btnSubmitOrder = document.getElementById('btnSubmitOrder');
+        const btnSubmitText = document.getElementById('btnSubmitText');
+        const namaInput = document.getElementById('namaPemesan');
+        const waInput = document.getElementById('noWa');
+        const alamatContainer = document.getElementById('alamatContainer');
+        const alamatInput = document.getElementById('alamat');
+        const errQty = document.getElementById('errQty');
+        const errNama = document.getElementById('errNama');
+        const errWa = document.getElementById('errWa');
+        const errAlamat = document.getElementById('errAlamat');
+        const toast = document.getElementById('toast');
+
+        function formatRupiah(amount) {
+            return 'Rp ' + Number(amount || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        }
+
+        let toastTimer;
+        function showToast(msg) {
+            toast.textContent = msg;
+            toast.classList.remove('hidden', 'toast-show');
+            void toast.offsetWidth;
+            toast.classList.add('toast-show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('hidden'), 2800);
+        }
+
+        // Fetch live stock from Google Sheets (GET)
+        async function fetchLiveStock(showSpinner = true) {
+            if (showSpinner) {
+                loadingBox.classList.remove('hidden');
+                errorBox.classList.add('hidden');
+                soldOutBanner.classList.add('hidden');
+                orderForm.classList.add('hidden');
+                stickyBar.classList.add('hidden');
+            }
+
+            try {
+                const res = await fetch(SCRIPT_URL + '?t=' + Date.now());
+                const json = await res.json();
+
+                if (json.status === 'ok' && json.stock) {
+                    VARIANTS.forEach(v => {
+                        if (json.stock[v.id]) {
+                            currentStock[v.id] = Math.max(0, Number(json.stock[v.id].remainingBoxes ?? 0));
+                            if (json.stock[v.id].price) v.price = Number(json.stock[v.id].price);
+                        }
+                    });
+                } else if (json.status === 'ok' && Array.isArray(json.stok)) {
+                    json.stok.forEach(item => {
+                        const code = String(item.kode).trim().toLowerCase();
+                        const target = VARIANTS.find(v => v.id === code);
+                        if (target) {
+                            currentStock[code] = Math.max(0, Number(item.sisaBox ?? 0));
+                            if (item.harga) target.price = Number(item.harga);
+                        }
+                    });
+                } else {
+                    throw new Error('Format data stok tidak sesuai');
+                }
+
+                loadingBox.classList.add('hidden');
+                errorBox.classList.add('hidden');
+                renderVariants();
+            } catch (err) {
+                console.error('Gagal memuat stok:', err);
+                loadingBox.classList.add('hidden');
+                errorBox.classList.remove('hidden');
+                orderForm.classList.add('hidden');
+                stickyBar.classList.add('hidden');
+            }
+        }
+
+        // Render Variant Cards based on live stock & cart state
+        function renderVariants() {
+            let totalAvailable = 0;
+            variantsContainer.innerHTML = '';
+
+            VARIANTS.forEach(v => {
+                const remain = Math.max(0, Number(currentStock[v.id] ?? 0));
+                totalAvailable += remain;
+
+                if (cartQty[v.id] > remain) {
+                    cartQty[v.id] = remain;
+                }
+
+                const qty = cartQty[v.id];
+                const isSoldOut = remain === 0;
+                const subtotal = qty * v.price;
+
+                const card = document.createElement('div');
+                card.className = `p-4 rounded-2xl border-2 transition-all ${
+                    isSoldOut
+                        ? 'border-sageLight/70 bg-gray-50 opacity-75'
+                        : qty > 0
+                            ? 'border-sageDark bg-mintBg/70'
+                            : 'border-sageLight bg-creamGreen'
+                }`;
+
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="text-base">${v.emoji}</span>
+                                <h3 class="font-display text-base font-bold text-forest">${v.name}</h3>
+                                ${isSoldOut
+                                    ? `<span class="text-[10px] font-bold bg-coralSoft text-red-700 px-2 py-0.5 rounded-full">HABIS</span>`
+                                    : `<span class="text-[10px] font-bold bg-white text-sageDark px-2 py-0.5 rounded-full border border-sage/40">Sisa: ${remain} box (${remain * PCS_PER_BOX} pcs)</span>`
+                                }
+                            </div>
+                            <p class="text-[11px] text-forestSoft mt-1">${v.desc}</p>
+                            <p class="text-xs font-bold text-forest mt-1.5">${formatRupiah(v.price)} <span class="font-normal text-forestSoft">/ box</span></p>
+                        </div>
+
+                        <div class="flex items-center bg-white rounded-xl p-1 border border-sageLight shrink-0">
+                            <button type="button" data-action="minus" data-id="${v.id}"
+                                ${qty <= 0 ? 'disabled' : ''}
+                                class="w-8 h-8 rounded-lg font-bold text-lg flex items-center justify-center transition-transform active:scale-95 ${
+                                    qty <= 0 ? 'text-gray-300 cursor-not-allowed' : 'text-forest bg-creamGreen hover:bg-sageLight'
+                                }">−</button>
+                            <span class="w-7 text-center font-display text-base font-bold text-forest">${qty}</span>
+                            <button type="button" data-action="plus" data-id="${v.id}"
+                                ${isSoldOut || qty >= remain ? 'disabled' : ''}
+                                class="w-8 h-8 rounded-lg font-bold text-lg flex items-center justify-center transition-transform active:scale-95 ${
+                                    isSoldOut || qty >= remain
+                                        ? 'text-gray-300 bg-gray-100 cursor-not-allowed'
+                                        : 'text-white bg-sageDark hover:bg-forest'
+                                }">+</button>
+                        </div>
+                    </div>
+                    ${qty > 0 ? `
+                        <div class="mt-2.5 pt-2 border-t border-sage/25 flex items-center justify-between text-xs">
+                            <span class="text-forestSoft font-medium">Subtotal (${qty} box)</span>
+                            <span class="font-bold text-forest">${formatRupiah(subtotal)}</span>
+                        </div>
+                    ` : ''}
+                `;
+                variantsContainer.appendChild(card);
+            });
+
+            if (totalAvailable === 0) {
+                soldOutBanner.classList.remove('hidden');
+                orderForm.classList.add('hidden');
+                stickyBar.classList.add('hidden');
+            } else {
+                soldOutBanner.classList.add('hidden');
+                orderForm.classList.remove('hidden');
+                stickyBar.classList.remove('hidden');
+            }
+
+            updateSummary();
+        }
+
+        // Delegate +/- button clicks
+        variantsContainer.addEventListener('click', (e) => {
+            const btn = e.target.closest('button[data-action]');
+            if (!btn) return;
+            const id = btn.dataset.id;
+            const action = btn.dataset.action;
+            const remain = Math.max(0, Number(currentStock[id] ?? 0));
+
+            if (action === 'plus' && cartQty[id] < remain) {
+                cartQty[id]++;
+            } else if (action === 'minus' && cartQty[id] > 0) {
+                cartQty[id]--;
+            }
+            errQty.classList.add('hidden');
+            renderVariants();
+        });
+
+        function updateSummary() {
+            let totalBoxes = 0;
+            let grandTotal = 0;
+            VARIANTS.forEach(v => {
+                totalBoxes += cartQty[v.id];
+                grandTotal += cartQty[v.id] * v.price;
+            });
+            summaryLabel.textContent = `${totalBoxes} Box (${totalBoxes * PCS_PER_BOX} pcs)`;
+            summaryTotal.textContent = formatRupiah(grandTotal);
+        }
+
+        function toggleAlamat() {
+            const selected = document.querySelector('input[name="pengiriman"]:checked').value;
+            if (selected === 'Ambil Sendiri') {
+                alamatContainer.classList.add('hidden');
+                errAlamat.classList.add('hidden');
+            } else {
+                alamatContainer.classList.remove('hidden');
+            }
+        }
+        document.querySelectorAll('input[name="pengiriman"]').forEach(r => r.addEventListener('change', toggleAlamat));
+
+        namaInput.addEventListener('input', () => { errNama.classList.add('hidden'); namaInput.classList.remove('border-coral'); });
+        waInput.addEventListener('input', () => { errWa.classList.add('hidden'); waInput.classList.remove('border-coral'); });
+        alamatInput.addEventListener('input', () => { errAlamat.classList.add('hidden'); alamatInput.classList.remove('border-coral'); });
+
+        function validateForm() {
+            const totalBoxes = VARIANTS.reduce((sum, v) => sum + cartQty[v.id], 0);
+            let ok = true;
+
+            if (totalBoxes === 0) {
+                errQty.classList.remove('hidden');
+                errQty.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                ok = false;
+            }
+            if (!namaInput.value.trim()) {
+                errNama.classList.remove('hidden');
+                namaInput.classList.add('border-coral');
+                if (ok) namaInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                ok = false;
+            }
+            if (!waInput.value.trim()) {
+                errWa.classList.remove('hidden');
+                waInput.classList.add('border-coral');
+                if (ok) waInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                ok = false;
+            }
+            const pengiriman = document.querySelector('input[name="pengiriman"]:checked').value;
+            if (pengiriman !== 'Ambil Sendiri' && !alamatInput.value.trim()) {
+                errAlamat.classList.remove('hidden');
+                alamatInput.classList.add('border-coral');
+                if (ok) alamatInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                ok = false;
+            }
+            return ok;
+        }
+
+        // Submit Order: send to Google Sheets (POST) and open WhatsApp
+        btnSubmitOrder.addEventListener('click', async () => {
+            if (!validateForm()) return;
+
+            const nama = namaInput.value.trim();
+            const noWa = waInput.value.trim();
+            const pengiriman = document.querySelector('input[name="pengiriman"]:checked').value;
+            const alamat = pengiriman === 'Ambil Sendiri' ? '-' : alamatInput.value.trim();
+
+            const itemsOrdered = VARIANTS
+                .filter(v => cartQty[v.id] > 0)
+                .map(v => ({
+                    id: v.id,
+                    name: v.name,
+                    boxes: cartQty[v.id],
+                    pcs: cartQty[v.id] * PCS_PER_BOX,
+                    price: v.price,
+                    subtotal: cartQty[v.id] * v.price
+                }));
+            const grandTotal = itemsOrdered.reduce((s, item) => s + item.subtotal, 0);
+
+            btnSubmitOrder.disabled = true;
+            btnSubmitText.textContent = 'Mengirim...';
+
+            const payload = {
+                nama: nama,
+                wa: noWa,
+                pengantaran: pengiriman,
+                alamat: alamat,
+                ayam: cartQty.ayam,
+                keju: cartQty.keju,
+                beef: cartQty.beef
+            };
+
+            try {
+                await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+
+                // Build formatted WhatsApp message
+                let msg = `Halo kak, saya mau pesan *Risol Mayo Lumer (Ready Stock)* 😊\n\n`;
+                msg += `*Rincian Pesanan:*\n`;
+                itemsOrdered.forEach(item => {
+                    msg += `• ${item.name}: ${item.boxes} box (${item.pcs} pcs) — ${formatRupiah(item.subtotal)}\n`;
+                });
+                msg += `\n*Total Harga: ${formatRupiah(grandTotal)}*\n\n`;
+                msg += `*Biodata Pemesan:*\n`;
+                msg += `• Nama: ${nama}\n`;
+                msg += `• No. WA: ${noWa}\n`;
+                msg += `• Pengiriman: ${pengiriman}\n`;
+                if (pengiriman !== 'Ambil Sendiri') {
+                    msg += `• Alamat: ${alamat}\n`;
+                }
+                msg += `\nMohon konfirmasi pengirimannya untuk *Sabtu, 2 Januari 2027* ya kak. Terima kasih! 🙏💚`;
+
+                cartQty = { ayam: 0, keju: 0, beef: 0 };
+                showToast('✅ Pesanan tercatat di rekap! Membuka WhatsApp...');
+
+                const waUrl = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`;
+                window.open(waUrl, '_blank');
+
+                // Reload live stock from Google Sheets after order
+                setTimeout(() => fetchLiveStock(false), 1200);
+            } catch (err) {
+                console.error(err);
+                showToast('⚠️ Gagal mengirim pesanan. Silakan coba lagi.');
+            } finally {
+                btnSubmitOrder.disabled = false;
+                btnSubmitText.textContent = 'Pesan Sekarang';
+            }
+        });
+
+        // --- Refresh & Retry Buttons ---
+        document.getElementById('btnRetryLoad').addEventListener('click', () => fetchLiveStock(true));
+        document.getElementById('btnRefreshStock').addEventListener('click', () => {
+            showToast('↻ Memperbarui sisa stok...');
+            fetchLiveStock(false);
+        });
+
+        // --- Panel Admin Logic ---
+        const pinModal = document.getElementById('pinModal');
+        const pinInput = document.getElementById('pinInput');
+        const errPin = document.getElementById('errPin');
+        const adminModal = document.getElementById('adminModal');
+        const adminStockSummary = document.getElementById('adminStockSummary');
+
+        document.getElementById('btnOpenAdmin').addEventListener('click', () => {
+            pinInput.value = '';
+            errPin.classList.add('hidden');
+            pinModal.classList.remove('hidden');
+            setTimeout(() => pinInput.focus(), 100);
+        });
+        document.getElementById('btnCancelPin').addEventListener('click', () => {
+            pinModal.classList.add('hidden');
+        });
+        function tryLoginAdmin() {
+            if (pinInput.value.trim().toLowerCase() === ADMIN_PIN) {
+                pinModal.classList.add('hidden');
+                adminStockSummary.innerHTML = VARIANTS.map(v => `
+                    <div class="flex items-center justify-between bg-creamGreen px-3.5 py-2.5 rounded-xl border border-sageLight text-xs">
+                        <span class="font-bold text-forest">${v.emoji} ${v.name}</span>
+                        <span class="font-semibold text-sageDark">${currentStock[v.id] ?? 0} box (${(currentStock[v.id] ?? 0) * PCS_PER_BOX} pcs)</span>
+                    </div>
+                `).join('');
+                adminModal.classList.remove('hidden');
+            } else {
+                errPin.classList.remove('hidden');
+            }
+        }
+        document.getElementById('btnConfirmPin').addEventListener('click', tryLoginAdmin);
+        pinInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                tryLoginAdmin();
+            }
+        });
+        document.getElementById('btnCloseAdmin').addEventListener('click', () => {
+            adminModal.classList.add('hidden');
+        });
+
+        // Start app & fetch live stock immediately
+        toggleAlamat();
+        fetchLiveStock(true);
+    </script>
+</body>
+</html>
